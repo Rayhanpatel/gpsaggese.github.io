@@ -102,6 +102,50 @@
 - Sachs against two published reconstructions, the gap to simulated graphs
   of the same size, and diabetes, which has no reference graph
 
+### Sachs
+
+- Data: Sachs et al. (2005), the anti-CD3/CD28 condition (853 cells, 11
+  proteins), log after a floor at 1 (0.4% of the values are at the floor);
+  each agent's graph on split 0 is compared with two published
+  reconstructions
+- The two references disagree: bnlearn's 17 arcs and the Zenodo record's 20
+  directed edges (19 pairs, one of them a 2-cycle) share 15 adjacencies; 2 are
+  only in bnlearn, 4 only in Zenodo, and one shared pair has opposite
+  directions. Neither is a verified ground truth
+- **Sachs cannot decide between the agents.** Every agent scores SHD 15 to 17
+  against bnlearn's 17 arcs, and the empty graph scores 17
+- Most agents find 6 edges, all in bnlearn's skeleton (precision 1.0) but
+  only 6 of its 17 (recall 0.35, F1 0.52), and orient 1 of them correctly;
+  over all agents and seeds the skeleton F1 is 0.45 to 0.58, and the held-out
+  gains are 1.23-1.25 nats per sample
+
+### The Sim-to-Real Gap
+
+- An addendum to the plan, written before any result on these graphs: 200
+  sealed simulated graphs of the Sachs data's size (11 variables, 17 edges,
+  853 rows) went through the same pipeline (the same methods, the rule's
+  number of calls as the policies' budget). Descriptive: no criterion
+- On these graphs the same agents reach skeleton F1 0.71 to 0.87, against
+  0.45 to 0.58 on Sachs; for every agent at most 2% of the simulated graphs
+  score at or below its Sachs value
+- The most accurate in simulation lose the most (GES 0.86 and DirectLiNGAM
+  0.87 fall to 0.52), so on Sachs the agents end at similar sparse graphs;
+  orientation accuracy falls from 0.62-0.81 to 0.00-0.29
+
+### Diabetes
+
+- Diabetes (Efron et al. 2004, 442 patients, 11 variables) has no reference
+  graph, so only label-free measures are reported: the held-out
+  log-likelihood gain over 20 splits, and on split 0 the edges that domain
+  knowledge rules out (`results/post_audit/diabetes_violations.json`)
+- GES, DirectLiNGAM and sort-by-relatives fit held-out data better (3.9 nats
+  per sample) than the policies (2.6-2.7) and the rule (2.8), with denser
+  graphs; PC fits better too (3.0), with fewer edges
+- Rule violations: the policies break a rule 2-6 times, the prototype's rule
+  4 times; DirectLiNGAM 11 times with 10 of its 31 edges (`y -> age` breaks
+  two rules); PC's 3 are undirected edges (possible, not definite
+  violations); GES has 4 definite and 1 possible
+
 ## What These Results Do Not Show
 
 - **No decoder-only curriculum arm.** No arm trains only the decoder under the
