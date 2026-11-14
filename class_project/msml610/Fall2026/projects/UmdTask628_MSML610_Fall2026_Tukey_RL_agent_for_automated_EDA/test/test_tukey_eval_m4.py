@@ -156,3 +156,171 @@ class Test_sim_to_real_gap(hunitest.TestCase):
             gap["pc"]["zenodo"]["skeleton_f1"]["share_sim_at_or_below"], 2 / 3
         )
         self.assertEqual(sorted(gap["pc"]["zenodo"]), ["skeleton_f1"])
+
+def _fake_plan(root: str, src: str) -> str:
+    """
+    Save one untrained policy per arm and an M4 plan naming them.
+
+    :param root: fake project directory (checkpoints and plan)
+    :param src: fake run snapshot (a copy of the plan)
+    :return: plan path relative to both
+    """
+    arms = {}
+    for arm, toolset in (
+        ("m3", "m3"),
+        ("curriculum", "m4"),
+        ("no_curriculum", "m4"),
+    ):
+        rel = f"ckpt_{arm}.pt"
+        _save_untrained_policy(os.path.join(root, rel), toolset)
+        arms[arm] = {"checkpoints": [rel]}
+    plan_rel = os.path.join("configs", "m4_plan.json")
+    for base in (root, src):
+        os.makedirs(os.path.join(base, "configs", "sets"), exist_ok=True)
+        with open(os.path.join(base, plan_rel), "w") as file:
+            json.dump({"arms": arms}, file)
+    return plan_rel
+
+class Test_real_data_calibration(hunitest.TestCase):
+    """
+    Run the label-free calibration on one split and one simulated graph.
+    """
+
+    def test1(self) -> None:
+        """
+        Every arm gets a held-out gain, and the best arm is the choice.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        plan_rel = _fake_plan(root, root)
+        out = os.path.join(root, "out.json")
+        # Run test.
+        report = tevm4._real_data(
+            "calibration",
+            os.path.join(root, plan_rel),
+            "",
+            root,
+            out,
+            1,
+            n_graphs=1,
+        )
+        # Check outputs.
+        self.assertEqual(
+            sorted(report["arm_gain"]), ["curriculum", "m3", "no_curriculum"]
+        )
+        self.assertEqual(
+            report["calibrated_choice"],
+            max(report["arm_gain"], key=report["arm_gain"].get),
+        )
+        sim = report["sim_matched"]
+        self.assertEqual((sim["set"], sim["n_graphs"]), ("V_sachs_matched", 1))
+        self.assertIn("m3_s0", sim["agents"])
+        self.assertGreater(sim["agents"]["pc"]["calls"], 0)
+        self.assertNotIn("sachs", report)
+
+class Test_real_data_final(hunitest.TestCase):
+    """
+    Run the final real-data evaluation end to end inside a fake frozen run.
+    """
+
+    def test1(self) -> None:
+        """
+        Both Sachs references, the sim-to-real gap and diabetes violations.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        src = os.path.join(root, "runs", "conf", "src")
+        os.makedirs(os.path.join(src, "results", "m4"))
+        os.makedirs(os.path.join(root, "results", "m4"))
+        # The plan is read from the run's snapshot (a copy of the project's).
+        plan_rel = _fake_plan(root, src)
+        # A stand-in for the sealed set: the validation graphs, so that no
+        # test reads a sealed graph. The set definition is patched to match.
+        with open("configs/sets/V_sachs_matched.json") as file:
+            manifest = json.load(file)
+        manifest.update(name="T_sachs_matched", sealed=True)
+        stand_in = dataclasses.replace(
+            tsets.EVAL_SETS["V_sachs_matched"],
+            name="T_sachs_matched",
+            sealed=True,
+        )
+        manifest_rel = os.path.join("configs", "sets", "T_sachs_matched.json")
+        calibration_rel = os.path.join("results", "m4", "real_calibration.json")
+        for base in (root, src):
+            with open(os.path.join(base, manifest_rel), "w") as file:
+                json.dump(manifest, file)
+            with open(os.path.join(base, calibration_rel), "w") as file:
+                json.dump({"calibrated_choice": "curriculum"}, file)
+        frozen = [plan_rel, manifest_rel, calibration_rel] + [
+            f"ckpt_{arm}.pt" for arm in ("m3", "curriculum", "no_curriculum")
+        ]
+        files = {}
+        for rel in frozen:
+            with open(os.path.join(root, rel), "rb") as file:
+                files[rel] = hashlib.sha256(file.read()).hexdigest()
+        with open(
+            os.path.join(src, "results", "m4", "FREEZE.json"), "w"
+        ) as file:
+            json.dump({"commit": "abc", "files": files}, file)
+        with open(
+            os.path.join(root, "runs", "conf", "provenance.json"), "w"
+        ) as file:
+            json.dump({"run_id": "conf", "confirmatory": "m4"}, file)
+        # Run test.
+        cwd = os.getcwd()
+        os.chdir(src)
+        try:
+            with umock.patch.dict(
+                tsets.EVAL_SETS, {"T_sachs_matched": stand_in}
+            ):
+                report = tevm4._real_data(
+                    "final", plan_rel, "m4", root, "out.json", 1, n_graphs=1
+                )
+        finally:
+            os.chdir(cwd)
+        # Check outputs.
+        self.assertEqual(report["run_id"], "conf")
+        self.assertEqual(report["calibrated_choice"], "curriculum")
+        for name in ("m3_s0", "curriculum_s0", "pc", "proto_scripted"):
+            agreement = report["sachs"][name]["agreement"]
+            self.assertEqual(sorted(agreement), ["bnlearn", "zenodo"])
+            self.assertIsNone(agreement["zenodo"]["shd"])
+            gap = report["sim_to_real"][name]
+            self.assertIn("shd", gap["bnlearn"])
+            self.assertNotIn("shd", gap["zenodo"])
+        self.assertEqual(
+            report["sachs"]["empty"]["agreement"]["bnlearn"]["shd"], 17.0
+        )
+        self.assertEqual(report["sim_matched"]["set"], "T_sachs_matched")
+        self.assertIn("violations", report["diabetes"]["ges"])
+        self.assertIn("possible_total", report["diabetes"]["ges"]["violations"])
+        self.assertIn("edge_marks_split0", report["diabetes"]["pc"])
+
+    def test2(self) -> None:
+        """
+        An unfrozen input stops the final evaluation before any data loads.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        src = os.path.join(root, "runs", "conf", "src")
+        os.makedirs(os.path.join(src, "results", "m4"))
+        plan_rel = _fake_plan(root, src)
+        with open(
+            os.path.join(src, "results", "m4", "FREEZE.json"), "w"
+        ) as file:
+            json.dump({"commit": "abc", "files": {}}, file)
+        with open(
+            os.path.join(root, "runs", "conf", "provenance.json"), "w"
+        ) as file:
+            json.dump({"run_id": "conf", "confirmatory": "m4"}, file)
+        # Run test and check outputs.
+        cwd = os.getcwd()
+        os.chdir(src)
+        try:
+            with self.assertRaises(AssertionError) as context:
+                tevm4._real_data(
+                    "final", plan_rel, "m4", root, "out.json", 1, n_graphs=1
+                )
+        finally:
+            os.chdir(cwd)
+        self.assertIn("must be frozen", str(context.exception))
