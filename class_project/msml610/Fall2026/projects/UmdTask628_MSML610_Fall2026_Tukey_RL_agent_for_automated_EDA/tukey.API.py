@@ -25,8 +25,9 @@
 #   - Part 3: call the statistical tools, run the scripted agent and the
 #     baselines
 #   - Part 4: load a trained policy, play it, and sample from its decoder
-# - This version covers Milestones 1-3; the Milestone 4 additions arrive with
-#   the next PRs
+#   - Part 5: the Milestone 4 additions: the mutual-information tool, a hidden
+#     confounder scored against its PAG, and real data without a reference
+#     graph
 
 # %%
 # %load_ext autoreload
@@ -387,6 +388,55 @@ display(utils.cell4_4_budget_curve(policy, inst, 50, [0.0, 0.25, 0.5, 1.0]))
 # budget (example notebook, Part 3).
 
 # %% [markdown]
+# # Part 5: Milestone 4 additions
+
+# %% [markdown]
+# ## Cell 5.1: The mutual-information tool
+#
+# **Goal**
+# - See dependence that correlation misses
+#
+# **Description**
+# - The Milestone 4 tool set adds `mutual_info`: a k-nearest-neighbour estimate
+#   (Kraskov et al. 2004) and its excess over a Gaussian pair with the same
+#   correlation, which is near 0 for linear-Gaussian dependence
+# - The example is a `nonlinear` graph whose mechanism is a bounded square, so
+#   an edge can be far stronger than its correlation shows
+
+# %%
+display(utils.cell5_1_mutual_info_example())
+# Outcome: on the quadratic edge |r| = 0.38 implies 0.08 nats for a Gaussian
+# pair, but the estimate is 0.48 (excess 0.41); the independent pair gives
+# 0.015, the estimator's noise level.
+
+# %% [markdown]
+# **Implementation** `cell5_1_mutual_info_example()`
+# - Searches seeds for a quadratic graph, then records `mutual_info` calls in an
+#   `Evidence` built with `toolset="m4"`
+
+# %% [markdown]
+# ## Cell 5.2: A hidden confounder and its PAG
+#
+# **Goal**
+# - Score answers on the spec's Key Example 2 when the confounder is hidden
+#
+# **Description**
+# - U causes T1 and T2 and is dropped from the data; the observed variables
+#   identify only a PAG, in which T1 and T2 stay adjacent with no direction
+# - A DAG cannot express that answer, so DAG outputs get PAG-compatible measures
+#   only: keeping the pair adjacent is correct, directing it is an overclaim;
+#   FCI emits a PAG and is also scored mark by mark (`shd_pag`)
+
+# %%
+marks, answers = utils.cell5_2_hidden_confounder()
+print("true PAG on the confounded pair:", marks)
+display(answers)
+# Outcome: the PAG is `o-o` on the pair; the directed DAG keeps the adjacency
+# but overclaims a direction, the empty graph loses it, and FCI keeps it
+# undirected but adds two spurious adjacencies on this instance (precision
+# 0.33).
+
+# %% [markdown]
 # ## Summary: The Mental Model
 #
 # - An instance hides a graph; an agent sees only the training rows through
@@ -402,3 +452,6 @@ display(utils.cell4_4_budget_curve(policy, inst, 50, [0.0, 0.25, 0.5, 1.0]))
 # - The policy picks one call at a time from the legal ones, may stop early, and
 #   its decoder emits an acyclic graph with the exact joint probability of
 #   the order it drew and the graph
+# - Milestone 4 widens the same interface: a tool set with mutual information,
+#   targets a DAG cannot express (PAGs, scored with compatible measures), and
+#   real data where only label-free measures exist
