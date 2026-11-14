@@ -366,6 +366,148 @@ display(curves)
 #   checks of the frozen plan
 
 # %% [markdown]
+# ## Cell 4.1: Transfer to new sizes, generators and shapes
+#
+# **Goal**
+# - See how each policy and method holds up away from the training
+#   distribution, on sealed graphs evaluated once after the Milestone 4 freeze
+#
+# **Description**
+# - 22 suites of 200 sealed graphs each (`T_m4_*`); the policies run at the
+#   matched budget, the scripted agents uncapped and the classical methods
+#   without a tool budget (the frozen plan says every arm and method is
+#   evaluated at the matched budget: a deviation,
+#   `results/post_audit/m4_budget_deviation.json`);
+#   the arms are the Milestone 3 policy (5 seeds), the curriculum and
+#   no-curriculum policies (3 seeds each, with the `mutual_info` tool), and a
+#   policy trained on raw equal-variance data
+# - The table holds the mean combined score (0 for the true graph, -1 for the
+#   empty one); the confounder suites with hidden variables have no combined
+#   score (a DAG cannot express their target), see Cell 4.5
+
+# %%
+scores = utils.example_cell4_1_load_m4_table(
+    "results/m4/confirmatory_report.json"
+)
+display(scores)
+# Outcome: the policies beat the prototype's rule on 17-18 of the 19 suites
+# with a score (all arms lose on chains; the Milestone 3 and curriculum arms
+# also on the observed confounder); GES stays ahead on most; graphs of 10-15
+# variables cost the policies little (at most 0.03), the nonlinear family
+# most (-0.39 to -0.40 against -0.26 to -0.29 on the main suite).
+
+# %% [markdown]
+# **Implementation** `example_cell4_1_load_m4_table()`
+# - Reads the confirmatory report (run `m4conf_report`), which also holds each
+#   agent's drop from the main suite (`transfer`)
+
+# %%
+hintros.print_obj_info(utils.example_cell4_1_load_m4_table)
+
+# %% [markdown]
+# ## Cell 4.2: Does a curriculum help?
+#
+# **Goal**
+# - Answer the spec's Milestone 4 curriculum question with the test fixed in
+#   the frozen plan
+#
+# **Description**
+# - Same iterations for both arms; per suite, the per-graph difference of
+#   seed-averaged values (curriculum minus no curriculum) with a 95% bootstrap
+#   interval over graphs; a suite counts for an arm only when the interval
+#   excludes 0
+# - The intervals hold the trained seeds fixed (they leave out retraining
+#   variation) and are not adjusted for the 19 suites compared
+
+# %%
+curriculum = utils.example_cell4_2_load_curriculum(
+    "results/m4/confirmatory_report.json"
+)
+display(curriculum[curriculum["measure"] == "score"])
+utils.example_cell4_2_plot_curriculum(curriculum)
+# Outcome: the curriculum wins on 9 suites, loses on 2 (nonlinear, and the
+# observed confounder by -0.163) and shows no clear difference on 8; the
+# gains are small except on chains (+0.065).
+
+# %% [markdown]
+# ## Cell 4.3: Shortcuts the data leave open
+#
+# **Goal**
+# - Check whether a policy learns a shortcut instead of testing
+#
+# **Description**
+# - Variance: a policy trained on raw equal-variance data (where variance
+#   ordering is a valid signal) against the standardized-trained policy, on
+#   the same graphs raw and randomly rescaled; a shortcut needs routine
+#   `variance` calls and a DAG-SHD rise at least 0.5 above the reference's
+# - Relatives: on Gaussian standardized graphs, the edges no method can orient
+#   (undirected in the true CPDAG); agreement with sort-by-relatives above 0.5
+#   (95% interval) marks the shortcut
+
+# %%
+variance, relatives = utils.example_cell4_3_load_shortcuts(
+    "results/m4/confirmatory_report.json"
+)
+display(variance)
+display(relatives)
+# Outcome: no shortcut by the frozen plan's rule: the raw-trained policy calls
+# `variance` in none of its sealed episodes, so it cannot use it, and its
+# DAG-SHD does not change from raw to rescaled data; agreement with
+# sort-by-relatives stays near 0.5 (0.52-0.54, every interval includes 0.5);
+# on the edges both orient, the policies match the true graph 0.61 of the
+# time (on validation, over all their oriented unidentifiable edges, 0.58
+# against the rule's 0.52; difference not tested, the edge sets differ);
+# above chance, which is consistent with a regularity of the simulator, not
+# proof of one.
+
+# %% [markdown]
+# ## Cell 4.4: A fixed tool order, and the right answer from the wrong graph
+#
+# **Goal**
+# - Evaluate the spec's Key Example 3 and the prediction-only failure
+#
+# **Description**
+# - `step_only_accuracy`: how well the step index alone predicts the next
+#   tool (0.9 or more counts as a fixed sequence); the main-to-shape score
+#   gaps of Cell 4.1 show whether a fixed order costs accuracy
+# - `right_answer_wrong_graph`: share of main-suite graphs that predict held-out
+#   data almost as well as the truth (`pred_frac` >= 0.95) with a DAG-SHD of 3
+#   or more
+
+# %%
+display(
+    utils.example_cell4_4_load_patterns("results/m4/confirmatory_report.json")
+)
+# Outcome: no fixed order (a step-only predictor reaches 0.77-0.78, below
+# 0.9); a quarter of the policies' graphs (0.24-0.26) predict almost as well
+# as the truth while 3 or more edges are wrong, against 0.095 for the rule
+# and 0.64 for GES.
+
+# %% [markdown]
+# ## Cell 4.5: Confounders, observed and hidden
+#
+# **Goal**
+# - Evaluate the spec's Key Example 2 with the measures each target allows
+#
+# **Description**
+# - Observed U: the correct graph has no T1-T2 edge, and a CI test of T1 and
+#   T2 given U reveals it (`tested_t1_t2_given_u`)
+# - Hidden U (variants a-c): the correct answer keeps T1 and T2 adjacent
+#   without a causal direction, which a DAG cannot express; keeping the pair
+#   adjacent is credited, directing it is an overclaim; FCI is the reference
+#   that can express the answer
+
+# %%
+display(
+    utils.example_cell4_5_load_confounding("results/m4/confirmatory_report.json")
+)
+# Outcome: with U observed the tool-using agents always test T1 and T2 given U
+# and rarely keep a T1-T2 edge (0.00-0.09 of graphs); with U hidden the DAG
+# agents keep the pair adjacent (0.95-1.00) but have to direct it; FCI never
+# directs it; PC and GES leave it undirected in most graphs of variants a and
+# c (they direct it in 1-17%) and direct it in every graph of variant b.
+
+# %% [markdown]
 # ## Cells 4.6-4.7: Real data and the sim-to-real gap
 #
 # - The Sachs protein data against two published reference graphs, the

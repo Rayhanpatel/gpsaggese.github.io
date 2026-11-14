@@ -1078,6 +1078,215 @@ def _agent_columns(columns: List[str]) -> List[str]:
 # #############################################################################
 
 
+def example_cell4_1_load_m4_table(
+    path: str, *, key: str = "score"
+) -> pd.DataFrame:
+    """
+    Tabulate one measure's mean per suite and agent from an M4 report.
+
+    :param path: report written by `tukey_eval_m4.py m4_report`
+    :param key: measure, e.g., "score" or "shd_target"
+    :return: one row per suite (plan order), one column per agent; NaN where
+        an agent did not run or the measure is undefined (e.g., the combined
+        score on PAG targets)
+    """
+    report = _load_json(path)
+    rows = {
+        suite: {
+            agent: summary[key]["mean"]
+            for agent, summary in by_agent.items()
+            if key in summary
+        }
+        for suite, by_agent in report["tables"].items()
+    }
+    table = pd.DataFrame.from_dict(rows, orient="index")
+    suites = [suite for suite in tsets.M4_SUITES if suite in table.index]
+    table = table.loc[suites, _agent_columns(list(table.columns))]
+    return table.round(3)
+
+
+def example_cell4_2_load_curriculum(path: str) -> pd.DataFrame:
+    """
+    Tabulate curriculum minus no curriculum per suite (the frozen plan's test).
+
+    :param path: report written by `tukey_eval_m4.py m4_report`
+    :return: one row per suite and measure: the mean per-graph difference of
+        seed-averaged values, its 95% interval, and the arm the interval
+        favours ("neither" when it contains 0)
+    """
+    report = _load_json(path)
+    rows = []
+    for suite in tsets.M4_SUITES:
+        for key, diff in report["curriculum_vs_none"].get(suite, {}).items():
+            low, high = diff["ci"]
+            # A higher score and keeping the confounded pair adjacent are
+            # better; a lower SHD is better.
+            higher_is_better = key != "shd_target"
+            favours = "neither"
+            if low > 0:
+                favours = "curriculum" if higher_is_better else "no curriculum"
+            elif high < 0:
+                favours = "no curriculum" if higher_is_better else "curriculum"
+            rows.append(
+                {
+                    "suite": suite,
+                    "measure": key,
+                    "difference": diff["mean"],
+                    "ci_low": low,
+                    "ci_high": high,
+                    "n_graphs": diff["n_graphs"],
+                    "favours": favours,
+                }
+            )
+    return pd.DataFrame(rows).round(3)
+
+
+def example_cell4_2_plot_curriculum(
+    table: pd.DataFrame, *, figsize: Optional[Tuple[float, float]] = None
+) -> None:
+    """
+    Plot the curriculum's score difference per suite with its interval.
+
+    :param table: output of `example_cell4_2_load_curriculum()`
+    :param figsize: figure size in inches; by default 6 wide and 0.22 per
+        suite high
+    """
+    score = table[table["measure"] == "score"]
+    if figsize is None:
+        figsize = (6.0, 0.22 * len(score) + 1.0)
+    y = np.arange(len(score))
+    _, ax = plt.subplots(figsize=figsize, dpi=_DPI)
+    ax.errorbar(
+        score["difference"],
+        y,
+        xerr=[
+            score["difference"] - score["ci_low"],
+            score["ci_high"] - score["difference"],
+        ],
+        fmt="o",
+        capsize=3,
+    )
+    ax.axvline(0.0, color="grey", linestyle="--")
+    ax.set_yticks(y)
+    ax.set_yticklabels(score["suite"])
+    ax.invert_yaxis()
+    ax.set_xlabel(
+        "curriculum minus no curriculum, combined score (95% interval)"
+    )
+    plt.tight_layout()
+    plt.show()
+
+
+def example_cell4_3_load_shortcuts(
+    path: str,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Tabulate the two shortcut tests: raw-scale variance and relatives.
+
+    :param path: report written by `tukey_eval_m4.py m4_report`
+    :return: the variance test (one row per quantity, DAG-SHD changes with
+        their intervals) and the relatives test (one row per policy arm)
+    """
+    report = _load_json(path)
+    variance = report["variance_shortcut"]
+    rows = [
+        {
+            "quantity": "share of raw-scale episodes calling variance",
+            "mean": variance["variance_use_rate"],
+            "ci": "",
+        }
+    ]
+    labels = {
+        "drop_arm": "DAG-SHD rise, raw to rescaled: raw-trained policy",
+        "drop_reference": "DAG-SHD rise, raw to rescaled: standardized-trained",
+        "drop_difference": "difference of the two rises",
+        "masking_effect": "DAG-SHD change on raw data with variance masked",
+    }
+    for name, label in labels.items():
+        entry = variance[name]
+        rows.append(
+            {
+                "quantity": label,
+                "mean": entry["mean"],
+                "ci": _format_ci(entry["ci"]),
+            }
+        )
+    rows.append(
+        {
+            "quantity": "shortcut by the frozen plan's rule",
+            "mean": float(variance["shortcut"]),
+            "ci": "",
+        }
+    )
+    variance_table = pd.DataFrame(rows).round(3)
+    relatives_rows = [
+        {
+            "arm": arm,
+            "edges": entry["n_edges"],
+            "agreement": entry["agreement"],
+            "agreement_ci": _format_ci(entry["agreement_ci"]),
+            "accuracy_vs_truth": entry["accuracy_vs_truth"],
+            "shortcut": entry["shortcut"],
+        }
+        for arm, entry in report["relatives"].items()
+    ]
+    relatives_table = pd.DataFrame(relatives_rows).round(3)
+    return variance_table, relatives_table
+
+
+def example_cell4_4_load_patterns(path: str) -> pd.DataFrame:
+    """
+    Tabulate tool-order regularity and "right answer, wrong graph" cases.
+
+    :param path: report written by `tukey_eval_m4.py m4_report`
+    :return: one row per agent on the main suite: the share of graphs with
+        `pred_frac >= 0.95` and DAG-SHD of 3 or more; for policies, the
+        accuracy of a step-index-only predictor of the next tool and the share
+        of distinct call sequences
+    """
+    report = _load_json(path)
+    rows = []
+    for agent in _agent_columns(list(report["right_answer_wrong_graph"])):
+        entry = report["right_answer_wrong_graph"][agent]
+        row: Dict[str, Any] = {
+            "agent": agent,
+            "right_answer_wrong_graph": entry["share"],
+            "corr_pred_frac_shd": entry["corr_pred_frac_shd"],
+        }
+        patterns = report["tool_patterns"].get(agent)
+        if patterns is not None:
+            row["step_only_accuracy"] = patterns["step_only_accuracy"]
+            row["distinct_sequences"] = patterns["distinct_sequences"]
+            row["fixed_sequence"] = patterns["fixed_sequence"]
+        rows.append(row)
+    return pd.DataFrame(rows).round(3)
+
+
+def example_cell4_5_load_confounding(path: str) -> pd.DataFrame:
+    """
+    Tabulate the confounder suites with the measures each target allows.
+
+    :param path: report written by `tukey_eval_m4.py m4_report`
+    :return: one row per suite and agent; the observed suite has a CPDAG
+        target, the hidden suites PAG-compatible measures only
+    """
+    report = _load_json(path)
+    rows = []
+    for suite in _CONFOUNDER_SUITES:
+        by_agent = report["tables"].get(suite, {})
+        for agent in _agent_columns(list(by_agent)):
+            row: Dict[str, Any] = {"suite": suite, "agent": agent}
+            for key in _CONFOUNDER_KEYS:
+                if key in by_agent[agent]:
+                    row[key] = by_agent[agent][key]["mean"]
+            # Only agents that call tools can test T1 and T2 given U; for the
+            # other methods the record holds 0 by construction.
+            if agent not in _TOOL_AGENTS:
+                row.pop("tested_t1_t2_given_u", None)
+            rows.append(row)
+    return pd.DataFrame(rows).round(3)
+
+
 # #############################################################################
 # Real data: example notebook, Cells 4.6-4.7, and API notebook, Cell 5.3
 # #############################################################################
