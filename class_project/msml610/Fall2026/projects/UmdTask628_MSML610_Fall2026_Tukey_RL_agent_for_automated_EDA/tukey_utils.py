@@ -32,8 +32,11 @@ import helpers.hnotebook as hnotebo
 import tukey_baselines as tbasel
 import tukey_env as tenv
 import tukey_features as tfeat
+import tukey_m4 as tm4
 import tukey_policy as tpolic
+import tukey_real_data as treal
 import tukey_scoring as tscore
+import tukey_scripted as tscrip
 import tukey_sets as tsets
 import tukey_tools as ttools
 
@@ -1289,3 +1292,175 @@ def example_cell4_5_load_confounding(path: str) -> pd.DataFrame:
 # #############################################################################
 # Real data: example notebook, Cells 4.6-4.7, and API notebook, Cell 5.3
 # #############################################################################
+
+
+def cell5_3_real_data(
+    policy: tpolic.TukeyPolicy,
+) -> Tuple[pd.DataFrame, float]:
+    """
+    Run the prototype's rule and a policy on one split of each real dataset.
+
+    Uses the Sachs calibration file (the evaluation file and the reference
+    graphs are read once, by the final evaluation) and the diabetes data, which
+    have no reference graph; every measure is label-free. The policy gets the
+    rule's number of calls on the same rows.
+
+    :param policy: trained policy
+    :return: one row per dataset and agent (calls, edges, held-out
+        log-likelihood gain over the empty graph, diabetes edges ruled out by
+        domain knowledge), and the Sachs share of values at the detector limit
+    """
+    sachs, at_limit = treal.preprocess_sachs(
+        treal.load_sachs("cd3cd28_icam2").to_numpy()
+    )
+    datasets = [
+        ("Sachs, calibration file", sachs),
+        ("diabetes", treal.load_diabetes_data().to_numpy()),
+    ]
+    rows = []
+    for name, x in datasets:
+        x_train, x_test = treal.split_rows(x, 0)
+        rule_B, rule_calls = tm4.play_on_data(
+            tscrip.ScriptedExpert(), x_train, 10**6
+        )
+        policy_B, policy_calls = tm4.play_on_data(
+            tpolic.PolicyAgent(policy, greedy=True),
+            x_train,
+            rule_calls,
+            toolset=policy.toolset,
+        )
+        for agent, B, calls in (
+            ("prototype rule", rule_B, rule_calls),
+            ("policy", policy_B, policy_calls),
+        ):
+            row: Dict[str, Any] = {
+                "data": name,
+                "rows": x.shape[0],
+                "variables": x.shape[1],
+                "agent": agent,
+                "calls": calls,
+                "edges": int(B.sum()),
+                "heldout_gain": tm4.heldout_gain(B, x_train, x_test),
+            }
+            if name == "diabetes":
+                row["ruled_out_edges"] = treal.diabetes_violations(B)["total"]
+            rows.append(row)
+    return pd.DataFrame(rows).round(3), at_limit
+
+
+def example_cell4_6_load_real(
+    path: str,
+    *,
+    violations_path: str = "results/post_audit/diabetes_violations.json",
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Tabulate the final real-data evaluation, averaging each arm's seeds.
+
+    The diabetes violations and PC's test counts are the post-audit
+    corrections (`results/post_audit/`): a violation is definite only for a
+    directed edge; an undirected PDAG edge is a possible one.
+
+    :param path: report written by `tukey_eval_m4.py real_data --mode final`
+    :param violations_path: corrected diabetes violations
+    :return: Sachs (agreement with each reference on split 0, held-out gain,
+        calls, stable edges) and diabetes (held-out gain, definite and
+        possible violations on split 0, edges, stable edges), one row per arm
+        or method
+    """
+    report = _load_json(path)
+    corrected_calls = _corrected_pc_calls(path)
+    violations = _load_json(violations_path)["agents"]
+    sachs_rows = []
+    for name, entry in report["sachs"].items():
+        if not isinstance(entry, dict):
+            continue
+        row: Dict[str, Any] = {"agent": _arm_of(name)}
+        for source in ("bnlearn", "zenodo"):
+            agreement = entry["agreement"][source]
+            keys = ["skeleton_f1", "orientation_accuracy", "shd"]
+            if source == "bnlearn":
+                keys = ["skeleton_precision", "skeleton_recall"] + keys
+            for key in keys:
+                if agreement[key] is not None:
+                    row[f"{key}_{source}"] = agreement[key]
+        if "gain_mean" in entry:
+            row["gain"] = entry["gain_mean"]
+            row["calls"] = corrected_calls.get(
+                f"/sachs/{name}/calls_mean", entry["calls_mean"]
+            )
+            row["stable_edges"] = entry["stability"]["stable_edges"]
+        sachs_rows.append(row)
+    diabetes_rows = [
+        {
+            "agent": _arm_of(name),
+            "gain": entry["gain_mean"],
+            "definite_violations": violations[name]["definite_total"],
+            "possible_violations": violations[name]["possible_total"],
+            "edges": entry["stability"]["mean_edges"],
+            "stable_edges": entry["stability"]["stable_edges"],
+        }
+        for name, entry in report["diabetes"].items()
+    ]
+    tables = []
+    for rows in (sachs_rows, diabetes_rows):
+        table = pd.DataFrame(rows).groupby("agent", sort=False).mean()
+        table = table.loc[_agent_columns(list(table.index))]
+        tables.append(table.round(3))
+    return tables[0], tables[1]
+
+
+def example_cell4_7_load_gap(
+    path: str, *, source: str = "bnlearn"
+) -> pd.DataFrame:
+    """
+    Tabulate the sim-to-real gap per arm against one Sachs reference.
+
+    :param path: report written by `tukey_eval_m4.py real_data --mode final`
+    :param source: "bnlearn" or "zenodo" (no SHD: it has a 2-cycle)
+    :return: one row per arm and measure: the mean over graphs of the Sachs
+        data's size, the Sachs value, their difference and the share of
+        simulated graphs at or below the Sachs value (seeds averaged)
+    """
+    report = _load_json(path)
+    rows = [
+        {
+            "agent": _arm_of(name),
+            "measure": key,
+            "simulated": entry["sim_mean"],
+            "sachs": entry["sachs"],
+            "difference": entry["difference"],
+            "share_sim_at_or_below": entry["share_sim_at_or_below"],
+        }
+        for name, by_source in report["sim_to_real"].items()
+        for key, entry in by_source[source].items()
+    ]
+    table = (
+        pd.DataFrame(rows)
+        .groupby(["agent", "measure"], sort=False)
+        .mean()
+        .reset_index()
+    )
+    return table.round(3)
+
+
+def example_cell4_7_plot_gap(
+    table: pd.DataFrame, *, figsize: Tuple[float, float] = (7.0, 2.8)
+) -> None:
+    """
+    Plot skeleton F1 on graphs of the Sachs data's size next to Sachs itself.
+
+    :param table: output of `example_cell4_7_load_gap()`
+    :param figsize: figure size in inches
+    """
+    f1 = table[table["measure"] == "skeleton_f1"]
+    x = np.arange(len(f1))
+    width = 0.4
+    _, ax = plt.subplots(figsize=figsize, dpi=_DPI)
+    ax.bar(x - width / 2, f1["simulated"], width, label="simulated, same size")
+    ax.bar(x + width / 2, f1["sachs"], width, label="Sachs, split 0")
+    ax.set_xticks(x)
+    ax.set_xticklabels(f1["agent"], rotation=30, ha="right")
+    ax.set_ylabel("skeleton F1")
+    ax.legend()
+    plt.tight_layout()
+    plt.show()

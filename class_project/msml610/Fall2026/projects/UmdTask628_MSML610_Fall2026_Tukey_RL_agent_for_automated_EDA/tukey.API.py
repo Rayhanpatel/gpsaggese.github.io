@@ -446,6 +446,30 @@ display(answers)
 # 0.33).
 
 # %% [markdown]
+# ## Cell 5.3: Real data without a reference graph
+#
+# **Goal**
+# - Run agents on real data with label-free measures only
+#
+# **Description**
+# - The Sachs et al. (2005) calibration file (anti-CD3/CD28 + ICAM-2, 902
+#   cells, log after a floor at the detector limit) and the diabetes data
+#   (Efron et al. 2004, 442 patients), which have no reference graph
+# - The policy gets the prototype rule's number of calls on the same rows; the
+#   held-out log-likelihood gain over the empty graph needs no labels
+# - The Sachs evaluation file and the two published reference graphs are read
+#   once, by the final evaluation (example notebook, Part 4)
+
+# %%
+real, at_limit = utils.cell5_3_real_data(policy)
+print(f"Sachs values at the detector limit: {at_limit:.1%}")
+display(real)
+# Outcome: on this Sachs split the Milestone 3 policy, given the rule's 110
+# calls, emits exactly the rule's graph; on diabetes it stops after 278 of 358
+# calls with 22 edges against 17 and nearly the same held-out gain (2.273
+# against 2.275); both keep 4 edges that domain knowledge rules out.
+
+# %% [markdown]
 # ## Summary: The Mental Model
 #
 # - An instance hides a graph; an agent sees only the training rows through
