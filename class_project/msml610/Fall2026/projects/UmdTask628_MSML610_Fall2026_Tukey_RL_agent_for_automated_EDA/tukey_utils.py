@@ -1,6 +1,6 @@
 """
 Notebook helpers for `tukey.API.ipynb` and `tukey.example.ipynb`
-(Milestones 1-3).
+(Milestones 1-4).
 
 The notebooks call these functions instead of holding logic inline, so each
 notebook cell stays one task with one visible outcome. Functions of the API
@@ -34,6 +34,7 @@ import tukey_env as tenv
 import tukey_features as tfeat
 import tukey_policy as tpolic
 import tukey_scoring as tscore
+import tukey_sets as tsets
 import tukey_tools as ttools
 
 _LOG = logging.getLogger(__name__)
@@ -472,6 +473,140 @@ def cell4_4_budget_curve(
 
 
 # #############################################################################
+# Cell 5.1: The mutual-information tool
+# #############################################################################
+
+
+def _independent_pairs(B: np.ndarray) -> List[Tuple[int, int]]:
+    """
+    List the pairs a DAG makes independent: no common ancestor.
+
+    :param B: DAG adjacency
+    :return: pairs `(a, b)`, `a < b`, where neither is an ancestor of the other
+        and no node is an ancestor of both
+    """
+    n_nodes = B.shape[0]
+    # `reach[c, v]`: c is an ancestor of v, or c is v.
+    reach = np.eye(n_nodes, dtype=bool) | (B == 1)
+    for _ in range(n_nodes):
+        reach = reach | ((reach.astype(int) @ reach.astype(int)) > 0)
+    pairs = [
+        (a, b)
+        for a in range(n_nodes)
+        for b in range(a + 1, n_nodes)
+        if not (reach[:, a] & reach[:, b]).any()
+    ]
+    return pairs
+
+
+def cell5_1_mutual_info_example(*, max_seed: int = 100) -> pd.DataFrame:
+    """
+    Compare correlation and mutual information on a quadratic edge.
+
+    Samples `nonlinear` graphs until one uses the bounded quadratic mechanism,
+    then calls `mutual_info` (Milestone 4 tool set) on one of its edges and on
+    a pair the graph makes independent.
+
+    :param max_seed: seeds tried
+    :return: one row per pair: |r|, mutual information and its excess over a
+        Gaussian pair with the same correlation (nats)
+    """
+    cfg = tenv.GraphConfig(n_nodes=6, n_edges=5, family="nonlinear")
+    inst = None
+    for seed in range(max_seed):
+        candidate = tenv.sample_instance(cfg, seed)
+        if candidate.mechanism == "quadratic":
+            inst = candidate
+            break
+    assert inst is not None, "No quadratic graph among the seeds tried"
+    evidence = ttools.Evidence(
+        ttools.ToolCache(inst.d_train.to_numpy()), budget=10, toolset="m4"
+    )
+    edge = tuple(int(v) for v in np.argwhere(inst.truth.B == 1)[0])
+    pairs = [("edge (quadratic)", edge)]
+    independent = _independent_pairs(inst.truth.B)
+    if independent:
+        pairs.append(("independent pair", independent[0]))
+    rows = []
+    for kind, (a, b) in pairs:
+        action = ttools.Action(ttools.MUTUAL_INFO, (min(a, b), max(a, b)))
+        result = evidence.record(action)
+        rows.append(
+            {
+                "pair": kind,
+                "variables": (a, b),
+                "abs_r": abs(float(evidence.corr[a, b])),
+                "mi": result["mi"],
+                "mi_excess": result["mi_excess"],
+            }
+        )
+    return pd.DataFrame(rows).round(3)
+
+
+# #############################################################################
+# Cell 5.2: A hidden confounder and its PAG
+# #############################################################################
+
+
+# PAG-compatible measures shown for each answer.
+_PAG_KEYS = (
+    "confounded_adjacent",
+    "confounded_directed",
+    "pag_adj_precision",
+    "pag_adj_recall",
+    "pag_contradictions",
+    "shd_pag",
+)
+
+
+def cell5_2_hidden_confounder(*, seed: int = 0) -> Tuple[str, pd.DataFrame]:
+    """
+    Score three answers on a hidden-confounder instance.
+
+    U causes T1 and T2 and is not observed, so the observed data identify a
+    PAG with `T1 o-o T2` (variant a): keeping the pair adjacent is correct,
+    directing it claims more than the data show, and dropping it is wrong.
+
+    :param seed: instance seed
+    :return: the true marks of the confounded pair, and one row per answer
+        (a DAG with T1 -> T2, the empty graph, FCI's PAG) with the measures
+        defined for it
+    """
+    cfg = tsets.TASKS["confounder_hidden_a_6"](seed)
+    inst = tenv.sample_instance(cfg, seed)
+    t1, t2 = inst.truth.confounded[0]
+    symbol = {
+        tscore.PAG_TAIL: "-",
+        tscore.PAG_ARROW: ">",
+        tscore.PAG_CIRCLE: "o",
+    }
+    left = {"-": "-", ">": "<", "o": "o"}[symbol[int(inst.truth.pag[t1, t2])]]
+    right = symbol[int(inst.truth.pag[t2, t1])]
+    marks = f"x{t1} {left}-{right} x{t2}"
+    n_nodes = cfg.n_nodes
+    directed = np.zeros((n_nodes, n_nodes), dtype=int)
+    directed[t1, t2] = 1
+    answers = [
+        ("DAG with T1 -> T2", tscore.score_graph(directed, inst.truth)),
+        (
+            "empty graph",
+            tscore.score_graph(np.zeros_like(directed), inst.truth),
+        ),
+        (
+            "FCI (a PAG)",
+            tbasel.score_output(
+                tbasel.run_baseline("fci", inst.d_train.to_numpy()), inst.truth
+            ),
+        ),
+    ]
+    rows = [
+        {"answer": name, **{k: scores[k] for k in _PAG_KEYS if k in scores}}
+        for name, scores in answers
+    ]
+    return marks, pd.DataFrame(rows).round(3)
+
+
+# #############################################################################
 # Example notebook, Cell 1.2: Gallery of hidden graphs
 # #############################################################################
 
@@ -851,3 +986,97 @@ def example_cell3_5_load_curves(
         index=tags,
     )
     return table.round(3)
+
+
+# #############################################################################
+# Example notebook, Part 4: Milestone 4 results (shared helpers)
+# #############################################################################
+
+
+# Agents of the M4 reports in display order: policy arms, then methods.
+_M4_AGENTS = (
+    "m3",
+    "curriculum",
+    "no_curriculum",
+    "eqvar_raw",
+    "eqvar_raw_masked",
+    "proto_scripted",
+    "scripted_plus",
+    "pc",
+    "ges",
+    "direct_lingam",
+    "rel_sort_regress",
+    "fci",
+)
+# Agents that call tools (the policy arms and the scripted rules).
+_TOOL_AGENTS = (
+    "m3",
+    "curriculum",
+    "no_curriculum",
+    "eqvar_raw",
+    "eqvar_raw_masked",
+    "proto_scripted",
+    "scripted_plus",
+)
+# Confounder suites and the measures reported on them.
+_CONFOUNDER_SUITES = (
+    "conf_observed",
+    "conf_hidden_a",
+    "conf_hidden_b",
+    "conf_hidden_c",
+)
+_CONFOUNDER_KEYS = (
+    "t1_t2_adjacent",
+    "tested_t1_t2_given_u",
+    "shd_cpdag",
+    "confounded_adjacent",
+    "confounded_directed",
+    "pag_adj_precision",
+    "pag_adj_recall",
+    "pag_contradictions",
+    "shd_pag",
+)
+
+
+def _format_ci(ci: List[float]) -> str:
+    """
+    Format a 95% interval for a table.
+
+    :param ci: lower and upper bound
+    :return: "[low, high]" with 3 decimals
+    """
+    return f"[{ci[0]:.3f}, {ci[1]:.3f}]"
+
+
+def _arm_of(name: str) -> str:
+    """
+    Map a seeded policy name to its arm, leaving method names unchanged.
+
+    :param name: e.g., "curriculum_s2" or "pc"
+    :return: e.g., "curriculum" or "pc"
+    """
+    base, _, seed = name.rpartition("_s")
+    arm = base if base and seed.isdigit() else name
+    return arm
+
+
+def _agent_columns(columns: List[str]) -> List[str]:
+    """
+    Order agent names as in `_M4_AGENTS`, unknown names last.
+
+    :param columns: agent names
+    :return: ordered names
+    """
+    known = [agent for agent in _M4_AGENTS if agent in columns]
+    ordered = known + [agent for agent in columns if agent not in known]
+    return ordered
+
+
+# #############################################################################
+# Example notebook, Cells 4.1-4.5: generalization and curriculum
+# #############################################################################
+
+
+# #############################################################################
+# Real data: example notebook, Cells 4.6-4.7, and API notebook, Cell 5.3
+# #############################################################################

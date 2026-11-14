@@ -17,18 +17,18 @@
 # # Tukey: learning to explore data with verifiable rewards
 #
 # - This notebook shows the project's results: synthetic causal worlds with a
-#   known answer, a statistical toolbox with a scripted baseline, and a policy
-#   that calls the tools and emits a graph, trained by behaviour cloning and
-#   reinforcement learning (this version); its generalization tests come with
-#   the next PRs
+#   known answer, a statistical toolbox with a scripted baseline, a policy that
+#   calls the tools and emits a graph, trained by behaviour cloning and
+#   reinforcement learning, and the tests of how far that policy holds up on
+#   new graphs and on real data
 # - The pedagogical arc:
 #   - Part 1: the synthetic environment and what its data leak (Milestone 1)
 #   - Part 2: the toolbox, the scripted agent and the baseline table
 #     (Milestone 2)
 #   - Part 3: the trained policy against the scripted baseline on sealed test
 #     graphs (Milestone 3)
-# - This version covers Milestones 1-3; generalization and real data
-#   (Milestone 4) arrive with the next PRs
+#   - Part 4: generalization, shortcuts, confounding and real data, from the
+#     stored Milestone 4 results (Milestone 4)
 
 # %%
 # %load_ext autoreload
@@ -346,3 +346,28 @@ display(curves)
 # during tool RL the unshaped arm is ahead at every checkpoint (-0.271 against
 # -0.280 after 100 updates), and the two end level after the refresh (-0.253,
 # -0.257); with lam = 1 the curve runs 0.011-0.024 lower until the refresh.
+
+# %% [markdown]
+# # Part 4: Generalization, shortcuts, confounding and real data
+#
+# - Stored results of the Milestone 4 evaluation; nothing in this part trains
+#   or evaluates a policy
+# - The plan `configs/m4_plan.json` fixed the 22 suites, the arms, the methods
+#   and seven criteria before any Milestone 4 result; it was frozen with the
+#   code (`results/m4/FREEZE.json`), and each sealed suite (`T_m4_*`, 200
+#   graphs) was then evaluated once
+# - The report on these results is `docs/05-sim-to-real.md`
+
+# %% [markdown]
+# ## Cells 4.1-4.5: Generalization and curriculum
+#
+# - How the policies and methods hold up away from the training
+#   distribution, whether a curriculum helps, and the shortcut and confounder
+#   checks of the frozen plan
+
+# %% [markdown]
+# ## Cells 4.6-4.7: Real data and the sim-to-real gap
+#
+# - The Sachs protein data against two published reference graphs, the
+#   diabetes data, which has none, and the gap to simulated graphs of the same
+#   size
