@@ -2,14 +2,14 @@
 
 ## Status
 
-| Part                         | Status                                   | PR               |
-| :--------------------------- | :--------------------------------------- | :--------------- |
-| Plan and docs                | Merged (#865)                            | `PR_P1`          |
-| M1-M2: environment, scoring  | Merged (#962)                            | `PR_B1`          |
-| M3: RLVR training            | In review (#1017)                        | `PR_R1`          |
-| M4: curriculum, sim-to-real  | First version built; to revalidate       | `PR_G1`, `PR_G2` |
-| Open research questions      | `PR_X1` result in `PR_R1`; `PR_X2` open  | `PR_X1`, `PR_X2` |
-| Final submission (Dec 7)     | Not started                              | `PR_F1`          |
+| Part                        | Status                                     | PR                   |
+| :-------------------------- | :----------------------------------------- | :------------------- |
+| Plan and docs               | Merged (#865)                              | `PR_P1`              |
+| M1-M2: environment, scoring | Merged (#962)                              | `PR_B1`              |
+| M3: RLVR training           | Revalidated on the merged master           | `PR_R1`              |
+| M4: curriculum, sim-to-real | Ported onto `PR_R1`; results re-checked    | `PR_G1` (in `PR_F1`) |
+| Open research questions     | `PR_X1` result in `PR_R1`; `PR_X2` removed | `PR_X1`, `PR_X2`     |
+| Final submission (Dec 7)    | Not started                                | `PR_F1`              |
 
 - Research doc (results, raw log, questions for the reviewers):
   [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
@@ -25,9 +25,10 @@
   noise and real-data studies
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
-  both notebooks); Milestones 1-3 rechecked Nov 28 and 29 for `PR_R1` on the
-  current master (349 tests, both notebooks, a smoke training of about 2
-  minutes; `helpers` at the commit that master pins, `63bb4dc8`)
+  both notebooks); Milestones 1-3 rechecked Nov 21 for `PR_R1` on the merged
+  master (340 tests, both notebooks, a smoke training of about 2 minutes;
+  `helpers` at `ddbf1dda`); Milestones 1-4 rechecked Nov 14 for `PR_G1` on the
+  earlier Milestone 3 (264 tests, both notebooks, a curriculum smoke training)
 
 ## Findings
 
@@ -70,15 +71,16 @@
    - `results/m4/confirmatory_report.json` (`PR_G1`)
 10. Noise ordered low to high vs shuffled: -0.025 [-0.039, -0.013], all 5 seeds
    negative
-    - `results/noise_v1/report.json` (`PR_G1`)
+    - Not delivered: the noise-level study ran locally and its files are not in
+      the repository, so this number cannot be re-checked from it
 11. Sachs (853 cells, one condition): the policy's skeleton F1 falls from 0.74 on
     matched simulated graphs to 0.53; GES, DirectLiNGAM and the rule 0.52, PC 0.58
-    - `results/m4/real_final.json`, `results/post_audit/sachs_agreement.json` (`PR_G2`)
+    - `results/m4/real_final.json` (`PR_G1`)
 
 ## Next
 
-1. `PR_G1` and `PR_G2` (Milestone 4), with their tests and the Docker build
-   rerun
+1. `PR_G1` (Milestone 4) inside the final PR: each owner runs their part on
+   their own machine; the Docker build rerun
 2. Reviewers' answer on `D1` and `D2`; team roles confirmed
 
 ## History
@@ -98,6 +100,9 @@
 |            | `results/m1`, `results/m2`                                 |
 | 2026-11-13 | `PR_R1` (Milestone 3) built on `PR_B1`: 223 tests passed,  |
 |            | both notebooks ran, smoke training in 3 minutes            |
+| 2026-11-14 | `PR_G1` (Milestone 4) ported onto `PR_R1`: 264 tests       |
+|            | passed, both notebooks ran; stored development results     |
+|            | recomputed per graph with the branch's code                |
 | 2026-11-15 | `PR_B1` fixed after a second code review: 169 tests        |
 |            | passed, both notebooks ran; current master merged in       |
 | 2026-11-15 | `PR_R1` reviewed and fixed: 317 tests passed, both         |

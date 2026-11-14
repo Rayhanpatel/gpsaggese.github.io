@@ -16,22 +16,43 @@
 - A policy, a tool chooser and a graph decoder, is trained with behaviour
   cloning of the prototype's scripted rule and then REINFORCE on that score
   (Milestone 3)
+- Milestone 4 tests how far the trained policy holds up: new graph sizes,
+  generators and shapes, shortcut and confounder checks, a curriculum, and
+  real data
 
 ## Status
 
 - A first version of all four milestones is built locally; its last full check
   was on Oct 16 (fresh clone: 371 tests passed, both notebooks ran). Milestones
-  1-2 are merged (`PR_B1`, #962, 169 tests); this PR adds Milestone 3, rechecked
-  on Nov 28 and 29 after a rebase onto the current master (349 tests, both
-  notebooks, a smoke training of about 2 minutes), with `helpers` at the commit
-  that master pins (`63bb4dc8`)
+  1-2 are merged (`PR_B1`, #962, 169 tests); `PR_R1` adds Milestone 3, rechecked
+  on Nov 21 after the rebase onto the merged master (340 tests, both notebooks,
+  a smoke training of about 2 minutes; `helpers` at `ddbf1dda`, the tip of its
+  master, because the commit that master pins could not be fetched); this PR,
+  stacked on `PR_R1`, adds Milestone 4 for the final submission, last checked
+  on Nov 14 on the earlier Milestone 3 (264 tests, both notebooks, a curriculum
+  smoke training)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
 - The research is not finished: see the open questions below
 - Plan: [`docs/04-plan.md`](docs/04-plan.md)
 
-## In This PR: Milestone 3
+## In This PR: Milestone 4
+
+| File | What it does |
+| :--- | :--- |
+| `tukey_m4.py` | Plays policies and methods on the Milestone 4 suites and holds the analyses of the frozen plan: paired differences, transfer, the shortcut and tool-order checks, the confounder measures, and the real-data helpers (play on a table, agreement with a reference graph, held-out gain) |
+| `tukey_eval_m4.py` | The Milestone 4 and real-data commands of the evaluation, split from `tukey_eval.py`: play a policy or run a method on the suites, combine the outputs into the report, evaluate on real data |
+| `tukey_real_data.py`, `data/` | The Sachs protein data and the diabetes data, each Sachs file checked by its SHA-256, and the two published Sachs reference graphs; `data/README.md` names each file's source and SHA-256 |
+| `configs/m4_plan.json` | The plan fixed before any Milestone 4 result: 22 suites, arms, methods and seven criteria |
+| `configs/sets/V_m4_conf_hidden_a.json`, `V_sachs_matched.json` | Manifests of two validation sets the tests sample; the other 44 Milestone 4 manifests (79,640 lines, the sealed ones included) are not in the repository |
+| `results/m4/` | The stored results: the freeze record, the report on the 22 sealed suites (`confirmatory_report.json`), the final real-data evaluation (`real_final.json`) and four small development files |
+| `results/post_audit/` | Three more files from the audit: the corrected diabetes violations, the budget deviation and the withdrawn PC and GES diagnostics of the sealed suites |
+| `docs/05-sim-to-real.md` | The Milestone 4 report: what generalizes, the failure modes, the curriculum, real data, and what the results do not show |
+| `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | The API notebook's Part 5 (live: mutual information, a hidden confounder, real data) and the example notebook's Part 4 (the stored results) |
+| `test/` | `test_tukey_m4.py` (24 tests), `test_tukey_eval_m4.py` (6) and `test_tukey_real_data.py` (9) |
+
+## From `PR_R1`: Milestone 3
 
 | File | What it does |
 | :--- | :--- |
@@ -61,7 +82,7 @@
 | `tukey_benchmark.py` | The Milestone 2 baseline table |
 | `tukey_sortability.py` | How much simulated data leak about the causal order |
 | `tukey_results.py` | Regenerates the 22 manifests and the files under `results/m1` and `results/m2`, one command per file (not `results/post_audit/`) |
-| `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | Notebook helpers and the two notebooks (Milestones 1-3: the API notebook's Part 4 and the example notebook's Part 3 come with this PR) |
+| `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | Notebook helpers and the two notebooks (the parts for Milestones 3 and 4 come with `PR_R1` and this PR) |
 | `test/` | Unit tests for the ten modules above; `test_docker_tukey.py` runs both notebooks |
 | `configs/sets/` | Manifests of the 22 sets Milestones 1-2 use: `V_main`, `V_proto` and the 20 sets of the Milestone 2 table (later milestones add theirs) |
 | `results/m1`, `results/m2` | Stored Milestone 1-2 results, each written by `tukey_results.py`: the example notebook reads `sortability.json` and `table_summary.json`; `generators.json` (per-family generator summary), `proto_check.json` (the prototype's Oct 10 numbers, reproduced within 0.1 SHD) and `per_graph.json` (per-graph rows behind the Milestone 2 table) are kept as evidence |
@@ -121,6 +142,27 @@
   (`tukey_train.py --preset m3_bc`, 24 minutes), then the main recipe from its
   checkpoint (`--preset m3_main --init_checkpoint <BC checkpoint>`, 78
   minutes); the stored results in `results/m3/` come from five seeds
+- Train a small policy with the curriculum (Milestone 4: all four phases with
+  few updates, evaluation switched off because the Milestone 4 presets
+  evaluate on `V_m4_s4`, whose manifest is not in the repository; 158-184 s
+  measured on the same laptop):
+
+  ```bash
+  > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset m4_curriculum --out_dir tmp.curriculum_s0 --seed 0 --set phases=ABCD --set bc_iters=60 --set dec_iters=40 --set tool_iters=10 --set refresh_iters=20 --set eval_set=V_main --set eval_graphs=0 --set final_eval_graphs=0 --set eval_every=0"
+  ```
+
+  In `tmp.curriculum_s0/train_log.jsonl` every phase moves through the four
+  stages (`task`: `curriculum_1` to `curriculum_4`, for 10%, 15%, 25% and 50%
+  of its updates)
+- The commands of `tukey_eval_m4.py` (Milestone 4), and what a clean clone
+  can run:
+
+  | Command | From a clean clone |
+  | :--- | :--- |
+  | `m4_policy`, `m4_methods` | Yes on `V_m4_conf_hidden_a`, the one Milestone 4 suite whose manifest is here (`m4_policy` with the Milestone 3 checkpoint); the stored records need the other 21 manifests and the October policies, which are not in the repository |
+  | `m4_report`, `tool_shares`, `reversible_orientation` | Yes, on outputs of the two commands above; `results/m4/confirmatory_report.json` came from the sealed suites and is not re-run |
+  | `real_data --mode calibration` | Yes with a plan whose three arms name a checkpoint that is here, e.g. the Milestone 3 one; the frozen plan names the October policies |
+  | `real_data --mode final` | No: it runs only inside the frozen confirmatory run, on the sealed `T_sachs_matched` |
 
 ## Other CPUs
 
@@ -151,6 +193,9 @@
     the final evaluation of the seed-0 policy, each on the 600 graphs of
     `V_main`): every structural distance and call count equals the stored
     one, and the scores agree to 1e-14
+  - Milestone 4: all tests pass with the one skipped (263 passed); the 400
+    graphs of its two manifests hash as on Apple silicon, and the Milestone 4
+    parts of both notebooks, run in-process, print the same text
 
 ## Preliminary Results
 
@@ -191,10 +236,17 @@
   the cloned tool head and training only the decoder gives +0.137 [0.124, 0.150]
   over the rule, against +0.141 [0.128, 0.154] for the full recipe; a gain from
   learned test selection is not shown (`results/m3/dev_bd.json`)
-- From local runs of Milestone 4, not from this PR (its files arrive with
-  `PR_G2`): on real protein data (Sachs et al. 2005) every method scores low:
-  skeleton F1 0.53 for the policy, 0.52 for GES, DirectLiNGAM and the rule,
-  0.58 for PC
+- Milestone 4, stored in `results/m4/`, shown in the example notebook (Part
+  4) and discussed in [`docs/05-sim-to-real.md`](docs/05-sim-to-real.md):
+  - On 22 sealed suites the policies score above the rule on 17-18 of the 19
+    with a score and below GES on 15-16; the curriculum is ahead of no
+    curriculum on 9 (+0.024 on the main suite), level on 8 and behind on 2
+  - No variance shortcut, sort-by-relatives shortcut or fixed tool order was
+    found
+  - On real protein data (Sachs et al. 2005) every method scores low:
+    skeleton F1 0.53 for the Milestone 3 policy, 0.52 for GES, DirectLiNGAM
+    and the rule, 0.58 for PC, against 0.71-0.87 on simulated graphs of the
+    same size
 
 ## Open Questions
 
@@ -202,8 +254,9 @@
   graphs the decoder alone recovers the gain, and the policy rarely calls the
   direction test (0.0007 calls per graph)
 - Why do GES and DirectLiNGAM stay ahead?
-- Messy data (missing values, drift, mixed types; spec Question 2): tested on
-  synthetic corruptions only (arrives with a later PR); real messy data untested
+- Messy data (missing values, drift, mixed types; spec Question 2): tested
+  only on synthetic corruptions in a local study that is not delivered
+  (`PR_X2` was removed from the plan); real messy data untested
 - Human-level discovery without heuristics (spec Question 3): not shown
 - Scoring Gaussian data against its equivalence class and hidden confounders
   against a PAG need the reviewers' agreement
@@ -225,4 +278,5 @@
 
 - [Index](docs/README.md), [plan](docs/04-plan.md),
   [decisions](docs/03-decisions.md), [progress](docs/07-progress.md),
+  [Milestone 4 report](docs/05-sim-to-real.md),
   [how we work](docs/08-how_we_work.md)
