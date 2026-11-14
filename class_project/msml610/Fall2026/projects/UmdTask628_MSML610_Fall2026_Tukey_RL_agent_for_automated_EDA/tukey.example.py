@@ -513,3 +513,54 @@ display(
 # - The Sachs protein data against two published reference graphs, the
 #   diabetes data, which has none, and the gap to simulated graphs of the same
 #   size
+
+# %% [markdown]
+# ## Cell 4.6: Real data
+#
+# **Goal**
+# - Run the agents on data whose ground truth is unknown or disputed
+#
+# **Description**
+# - Sachs et al. (2005), anti-CD3/CD28 condition (853 cells, 11 proteins), log
+#   after a floor at the detector limit; agreement with two published
+#   reconstructions that disagree with each other (neither is a ground truth)
+# - Diabetes (Efron et al. 2004): no reference graph; held-out likelihood gain
+#   over 20 splits and, on split 0, the edges domain knowledge rules out:
+#   definite for a directed edge, possible for an undirected PDAG edge
+#   (corrected after the audit, `results/post_audit/diabetes_violations.json`)
+# - Every policy gets the prototype rule's number of calls on the same rows
+
+# %%
+sachs, diabetes = utils.example_cell4_6_load_real("results/m4/real_final.json")
+display(sachs)
+display(diabetes)
+# Outcome: on Sachs most agents find 6 edges, all in bnlearn's skeleton
+# (precision 1.0) but only 6 of its 17 (recall 0.35, F1 0.52), and orient 1 of
+# them correctly, with nearly equal held-out gains; on diabetes GES,
+# DirectLiNGAM and sort-by-relatives fit better than the policies (gain 3.9
+# against 2.6-2.7) with denser graphs (23-32 edges against 19-22), and PC
+# (3.0) with fewer (15); DirectLiNGAM's split-0 graph breaks a domain rule 11
+# times with 10 of its 31 edges (`y -> age` breaks two rules), and PC's 3
+# violations are undirected edges (possible, not definite).
+
+# %% [markdown]
+# ## Cell 4.7: The sim-to-real gap
+#
+# **Goal**
+# - Measure how much worse each agent does on Sachs than on simulated graphs of
+#   the same size
+#
+# **Description**
+# - 200 sealed simulated graphs with 11 variables, 17 edges and 853 rows go
+#   through the same pipeline; `share_sim_at_or_below` is where the Sachs value
+#   falls in the simulated distribution
+
+# %%
+gap = utils.example_cell4_7_load_gap("results/m4/real_final.json")
+display(gap)
+utils.example_cell4_7_plot_gap(gap)
+# Outcome: on Sachs every agent's skeleton F1 is below its mean on simulated
+# graphs of the same size (0.48-0.58 against 0.71-0.87) and below at least
+# 98% of those graphs; orientation accuracy falls further (0.00-0.25 against
+# 0.62-0.81); the most accurate in simulation (GES, DirectLiNGAM) lose the
+# most, so on Sachs they all meet near F1 0.52.
