@@ -30,6 +30,73 @@
   direction: what generalizes and the failure modes first, then the
   confounders and the curriculum
 
+### What Generalizes (Criterion 2: Transfer)
+
+- Measure: each suite's mean score minus the main suite's, per arm and method
+  (`transfer` in the report)
+- Size: 10, 12 and 15 variables cost the policies at most 0.03 (Milestone 3
+  policy -0.019, +0.001, -0.026); GES gains slightly (+0.025 to +0.048)
+- Generators: iSCM, per-node noise and scale-free graphs move the policies by
+  at most 0.02, pgmpy costs 0.035-0.051, and the nonlinear family costs the
+  most (-0.10 to -0.14); the toolbox is mostly linear
+- Shapes: stars and `make_regression` graphs are easier for the policies
+  (+0.24 to +0.28); chains cost them little (-0.01 to -0.05), but the
+  prototype's rule gains +0.20 there and is above every policy (-0.193
+  against -0.27 to -0.34)
+- Against the others: the policies score above the rule on 17 of the 19
+  scored suites (the no-curriculum arm on 18) and below GES on 15-16; the
+  Milestone 3 policy is above GES only on nonlinear, chain and star graphs
+
+### Failure Modes (Criteria 3, 4, 5 and 7)
+
+- **Variance shortcut (3): not found.** The policy trained on raw
+  equal-variance data, where the variance order is a valid signal, called
+  `variance` in none of its raw-scale episodes; its DAG-SHD does not change
+  from raw to rescaled data, and masking the tool changes nothing
+- **Sort-by-relatives shortcut (4): not found.** On Gaussian edges the data
+  cannot orient, the policies agree with sort-by-relatives 0.53 [0.49, 0.57],
+  0.52 [0.48, 0.57] and 0.54 [0.49, 0.58] (Milestone 3, curriculum, no
+  curriculum); every interval includes 0.5
+- **Fixed tool order (5): not found.** A predictor that knows only the step
+  index guesses 77-78% of the calls (the line is 90%), and 86-91% of the call
+  sequences are distinct
+- **Right answer from the wrong graph (7):** 24-26% of the policies'
+  main-suite graphs predict held-out data almost as well as the true graph
+  (`pred_frac` >= 0.95) with a DAG-SHD of 3 or more, against 9.5% for the rule
+  and 64% for GES (whose undirected edges count as DAG mismatches); held-out
+  prediction alone would not reveal these structural errors
+
+### Confounders (Criterion 6)
+
+- Observed confounder U: every policy and scripted rule tests T1 and T2 given
+  U in every graph, and the policies rarely keep a T1-T2 edge (Milestone 3
+  0.09, curriculum 0.01, no curriculum 0.00 of graphs)
+- Hidden U (three variants), scored against the PAG with FCI as the
+  reference; a DAG agent is never credited with a PAG it cannot express:
+  - Every DAG agent keeps the confounded pair adjacent (0.95-1.00 of graphs)
+    and, being a DAG, has to direct it, which the data do not support
+  - FCI keeps the pair and never directs it, with adjacency precision
+    0.79-0.94
+  - PC and GES leave it undirected in most graphs of variants a and c
+    (directed in 1-17%) and direct it in every graph of variant b
+
+### Curriculum (Criterion 1)
+
+- Test: per suite, the per-graph difference of seed-averaged scores
+  (curriculum minus no curriculum) at equal training updates; a suite counts
+  for an arm only when its interval excludes 0
+- Ahead on 9 of the 19 scored suites: main +0.024 [0.015, 0.032]; 10 and 12
+  variables, iSCM, per-node noise, `make_regression`, scale-free and layered
+  graphs +0.010 to +0.018; chains +0.065 [0.054, 0.077]
+- Not distinguishable from 0 on 8: the curriculum's last stage, 15
+  variables, pgmpy, stars, the three equal-variance suites and Gaussian
+  standardized data
+- Behind on 2: nonlinear -0.011 [-0.021, -0.001], and the observed
+  confounder -0.163 [-0.191, -0.135], where the no-curriculum policy scores
+  -0.002 and the curriculum policy -0.165
+- The curriculum's third stage is the main task itself, so part of its
+  main-suite gain may come from training on that distribution
+
 ## Real Data and the Two Reference Graphs
 
 - Sachs against two published reconstructions, the gap to simulated graphs
