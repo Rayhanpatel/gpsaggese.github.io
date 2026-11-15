@@ -89,7 +89,9 @@ def _observed_confounder_info(
     """
     B = inst.truth.B
     sources = [k for k in range(B.shape[0]) if B[k].sum() == 2]
-    hdbg.dassert_eq(len(sources), 1)
+    hdbg.dassert_eq(
+        len(sources), 1, "A confounder instance has exactly one confounder U"
+    )
     u = sources[0]
     t1, t2 = (int(k) for k in np.flatnonzero(B[u]))
     tested = any(
@@ -608,7 +610,7 @@ def right_answer_wrong_graph(runs: List[Records]) -> Dict[str, Any]:
         for r in run
         if r.get("pred_frac") is not None and r.get("shd_dag") is not None
     ]
-    hdbg.dassert_lt(0, len(pairs))
+    hdbg.dassert_lt(0, len(pairs), "No record has both pred_frac and shd_dag")
     pred, shd = np.array(pairs).T
     report = {
         "n": len(pairs),

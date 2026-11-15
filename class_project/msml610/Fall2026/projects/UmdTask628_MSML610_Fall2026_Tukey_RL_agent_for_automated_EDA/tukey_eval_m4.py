@@ -750,7 +750,7 @@ def _real_data(
     :param n_workers: processes playing the simulated graphs
     :return: report
     """
-    hdbg.dassert_in(mode, ("calibration", "final"))
+    hdbg.dassert_in(mode, ("calibration", "final"), "Unknown real-data mode")
     with open(plan_path) as file:
         plan = json.load(file)
     report: Dict[str, Any] = {"mode": mode, "n_splits": n_splits}
