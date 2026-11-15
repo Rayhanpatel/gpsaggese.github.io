@@ -26,6 +26,10 @@ provenance).
   `run_job.sh --confirmatory m4`):
 > tukey_eval_m4.py real_data --mode final --freeze_name m4 \
     --out results/m4/real_final.json --n_workers 4
+
+- Log the action and the output file, without running or writing anything:
+> tukey_eval_m4.py m4_methods --method pc --suites V_m4_main --out pc.json \
+    --dry_run
 """
 
 import argparse
@@ -954,12 +958,22 @@ def _parse() -> argparse.ArgumentParser:
     parser.add_argument(
         "--out", action="store", default="", help="Output JSON path"
     )
+    parser.add_argument(
+        "--dry_run",
+        action="store_true",
+        help="Log the action and the output path without running or writing",
+    )
     hparser.add_verbosity_arg(parser)
     return parser
 
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
     hdbg.init_logger(verbosity=args.log_level, use_exec_path=True)
+    if args.dry_run:
+        _LOG.warning(
+            "[DRY_RUN] Would run '%s' and write '%s'", args.action, args.out
+        )
+        return
     if args.action == "tool_shares":
         hdbg.dassert_ne(args.out, "", "Pass --out")
         _tool_shares(args.inputs, args.out)
