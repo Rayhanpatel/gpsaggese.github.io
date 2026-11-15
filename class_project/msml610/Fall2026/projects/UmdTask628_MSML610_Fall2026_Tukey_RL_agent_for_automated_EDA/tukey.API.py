@@ -420,6 +420,9 @@ display(utils.cell5_1_mutual_info_example())
 # - Searches seeds for a quadratic graph, then records `mutual_info` calls in an
 #   `Evidence` built with `toolset="m4"`
 
+# %%
+hintros.print_obj_info(utils.cell5_1_mutual_info_example)
+
 # %% [markdown]
 # ## Cell 5.2: A hidden confounder and its PAG
 #
