@@ -34,12 +34,14 @@ class Test_m4_report_access(hunitest.TestCase):
         """
         Records from `T_m4_*` suites need a freeze name.
         """
+        # Prepare inputs.
         root = self.get_scratch_space()
         path = os.path.join(root, "out.json")
         with open(path, "w") as file:
             json.dump(
                 {"agent": "m3", "suites": {"T_m4_main": [{"score": -0.3}]}}, file
             )
+        # Run test and check outputs.
         with self.assertRaises(AssertionError) as context:
             tevm4._m4_report(
                 [path], "configs/sets", os.path.join(root, "r.json")
@@ -94,6 +96,7 @@ class Test_m4_instances(hunitest.TestCase):
         """
         Nothing is sampled until a suite is requested, then one whole suite.
         """
+        # Run test and check outputs.
         suites = tevm4._m4_instances(
             ["V_m4_conf_hidden_a", "V_m4_conf_observed"], "configs/sets", False
         )
@@ -111,6 +114,7 @@ class Test_sim_to_real_gap(hunitest.TestCase):
         """
         Means skip undefined values; a cyclic reference has no SHD entry.
         """
+        # Prepare inputs.
         values = {
             "pc": {
                 "skeleton_f1": [0.5, 0.7, 0.9],
@@ -134,7 +138,9 @@ class Test_sim_to_real_gap(hunitest.TestCase):
                 }
             }
         }
+        # Run test.
         gap = tevm4._sim_to_real_gap(values, sachs)
+        # Check outputs.
         bnlearn = gap["pc"]["bnlearn"]
         self.assertAlmostEqual(bnlearn["skeleton_f1"]["sim_mean"], 0.7)
         self.assertAlmostEqual(bnlearn["skeleton_f1"]["difference"], -0.1)
