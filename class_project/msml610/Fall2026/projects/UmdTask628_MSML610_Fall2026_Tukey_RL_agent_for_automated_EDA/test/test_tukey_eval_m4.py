@@ -46,6 +46,27 @@ class Test_m4_report_access(hunitest.TestCase):
             )
         self.assertIn("Sealed sets need --freeze_name", str(context.exception))
 
+
+class Test_tukey_eval_m4_py(hunitest.TestCase):
+    """
+    End-to-end tests of the `tukey_eval_m4.py` executable.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that `--dry_run` runs no action and writes no output.
+        """
+        # Prepare inputs.
+        out = os.path.join(self.get_scratch_space(), "pc.json")
+        argv = ["tukey_eval_m4.py", "m4_methods", "--method", "pc"]
+        argv += ["--suites", "V_m4_main", "--out", out, "--dry_run"]
+        parser = tevm4._parse()
+        # Run test.
+        with umock.patch("sys.argv", argv):
+            tevm4._main(parser)
+        # Check outputs.
+        self.assertFalse(os.path.exists(out))
+
 def _save_untrained_policy(path: str, toolset: str) -> None:
     """
     Save an untrained policy in the trainer's checkpoint format.
