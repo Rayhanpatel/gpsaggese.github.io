@@ -71,8 +71,9 @@
    - `results/m4/confirmatory_report.json` (`PR_G1`)
 10. Noise ordered low to high vs shuffled: -0.025 [-0.039, -0.013], all 5 seeds
    negative
-    - Not delivered: the noise-level study ran locally and its files are not in
-      the repository, so this number cannot be re-checked from it
+    - Not delivered: the noise-level study ran locally; its plan, manifests
+      and results are not in the repository, so this number cannot be
+      re-checked from it
 11. Sachs (853 cells, one condition): the policy's skeleton F1 falls from 0.74 on
     matched simulated graphs to 0.53; GES, DirectLiNGAM and the rule 0.52, PC 0.58
     - `results/m4/real_final.json` (`PR_G1`)
