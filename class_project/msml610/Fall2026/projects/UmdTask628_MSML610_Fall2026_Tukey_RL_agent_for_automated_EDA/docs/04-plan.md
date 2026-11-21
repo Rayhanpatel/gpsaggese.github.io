@@ -105,8 +105,9 @@
   checks, Sachs and diabetes, and the report
   [`05-sim-to-real.md`](05-sim-to-real.md), which states what each comparison
   does and does not isolate
-- Not delivered: the noise-level study, which ran locally; its code and
-  results are not in the repository
+- Not delivered: the noise-level study, which ran locally; its plan,
+  manifests and results are not in the repository (its training presets and
+  set definitions remain in the code)
 - Owners (proposed): Ronak, generalization and curriculum; Sai, real data;
   Rayhan, the evaluation code, the re-check of the stored results and the
   integration

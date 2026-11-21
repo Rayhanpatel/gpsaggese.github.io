@@ -112,10 +112,12 @@
   checks, Sachs and diabetes, and a short report
   ([`05-sim-to-real.md`](05-sim-to-real.md)); it is delivered inside the
   final PR, as one plan entry instead of `PR_G1` and `PR_G2`
-- **Left out**: the noise-level study (it ran locally; its code and results
-  are not delivered), the messy-data extra `PR_X2`, any new training
-  (including a curriculum arm that trains only the decoder), and a
-  Milestone 4 checkpoint (the notebooks reuse the Milestone 3 one)
+- **Left out**: the noise-level study (it ran locally; its plan, manifests
+  and results are not delivered, so it cannot be checked from this
+  repository; its training presets and set definitions remain in
+  `tukey_train.py` and `tukey_sets.py`), the messy-data extra `PR_X2`, any
+  new training (including a curriculum arm that trains only the decoder),
+  and a Milestone 4 checkpoint (the notebooks reuse the Milestone 3 one)
 - **Why**: the sealed suites were evaluated once and cannot be re-run, so the
   results are ported and re-checked, not re-made; one PR fewer saves a review
   round before Dec 7

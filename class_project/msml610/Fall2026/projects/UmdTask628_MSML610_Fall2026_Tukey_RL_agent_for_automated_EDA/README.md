@@ -60,7 +60,7 @@
 | `tukey_policy.py` | The policy: a tool chooser over the legal calls plus STOP, and a decoder that samples a causal order, then the edges along it |
 | `tukey_rollout.py` | Plays episodes with a policy through the same `Evidence` the scripted agent uses |
 | `tukey_rl.py` | The training losses: behaviour cloning (A), decoder RL with a leave-one-out baseline (B), tool REINFORCE with optional shaping (C) |
-| `tukey_train.py` | Training runs: one preset per Milestone 3 variant, and `spike`, a smoke run of a few minutes; the Milestone 4 and noise-study presets are defined here too, but need sets that arrive with `PR_G1` |
+| `tukey_train.py` | Training runs: one preset per Milestone 3 variant, and `spike`, a smoke run of a few minutes; the Milestone 4 presets are defined here too (they evaluate on `V_m4_s4`, whose manifest is not in the repository; the curriculum command below switches evaluation off), and so are the presets of the noise-level study, which is not delivered |
 | `tukey_eval.py` | Matched budgets, the development criterion, the confirmatory evaluation and its safeguards, training diagnostics |
 | `run_job.sh`, `tukey_runs.py`, `tukey_batch.py` | Run each job in its own container from a committed snapshot and record its provenance; the freeze check a confirmatory run must pass before it starts |
 | `configs/b_match.json`, `configs/m3_confirmatory.json` | The matched budget per graph size; the plan of the confirmatory run, fixed before it ran (its note cites "plan 5.4", a section of a planning note that is not in this repository; the file is pinned by the freeze record, so it is kept byte for byte) |
