@@ -353,9 +353,10 @@ display(curves)
 # - Stored results of the Milestone 4 evaluation; nothing in this part trains
 #   or evaluates a policy
 # - The plan `configs/m4_plan.json` fixed the 22 suites, the arms, the methods
-#   and seven criteria before any Milestone 4 result; it was frozen with the
-#   code (`results/m4/FREEZE.json`), and each sealed suite (`T_m4_*`, 200
-#   graphs) was then evaluated once
+#   and seven criteria; it was committed before the first Milestone 4 result
+#   file and frozen with the code (`results/m4/FREEZE.json`) after the
+#   development results; each sealed suite (`T_m4_*`, 200 graphs) was then
+#   evaluated once
 # - The report on these results is `docs/05-sim-to-real.md`
 
 # %% [markdown]

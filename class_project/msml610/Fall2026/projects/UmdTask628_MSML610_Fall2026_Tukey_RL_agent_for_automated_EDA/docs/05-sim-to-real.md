@@ -9,10 +9,15 @@
   final real-data evaluation) and the files named below; the example
   notebook's Part 4 shows them
 - The plan `configs/m4_plan.json` fixed the suites, arms, methods and seven
-  criteria, and was frozen with the code (`results/m4/FREEZE.json`) before any
-  Milestone 4 result. Its note says "Pre-registered": here that means written
-  into the plan and frozen in this repository before the results, not
-  registered outside it
+  criteria. It was committed on Oct 13, 7 hours before the first Milestone 4
+  result files (the development results on the validation suites and the
+  real-data calibration), and its criteria have not changed since. It was
+  frozen with the code (`results/m4/FREEZE.json`) after those development
+  results and before the sealed evaluation
+- Its note says "Pre-registered": here that means committed and frozen in the
+  team's working repository before the sealed results, not registered outside
+  it. The freeze record names a commit of that working repository; the
+  history of this repository does not contain it
 - Arms: the Milestone 3 policy (5 seeds); a curriculum and a no-curriculum
   policy (3 seeds each, the same number of updates, with the Milestone 4 tool
   set, which adds `mutual_info`; the no-curriculum arm trains only on the
