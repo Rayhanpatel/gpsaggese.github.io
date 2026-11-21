@@ -1311,8 +1311,9 @@ def cell5_3_real_data(
 
     :param policy: trained policy
     :return: one row per dataset and agent (calls, edges, held-out
-        log-likelihood gain over the empty graph, diabetes edges ruled out by
-        domain knowledge), and the Sachs share of values at the detector limit
+        log-likelihood gain over the empty graph, how often a diabetes edge
+        breaks a rule of domain knowledge), and the Sachs share of values at
+        the detector limit
     """
     sachs, at_limit = treal.preprocess_sachs(
         treal.load_sachs("cd3cd28_icam2").to_numpy()
@@ -1347,7 +1348,7 @@ def cell5_3_real_data(
                 "heldout_gain": tm4.heldout_gain(B, x_train, x_test),
             }
             if name == "diabetes":
-                row["ruled_out_edges"] = treal.diabetes_violations(B)["total"]
+                row["rule_violations"] = treal.diabetes_violations(B)["total"]
             rows.append(row)
     return pd.DataFrame(rows).round(3), at_limit
 

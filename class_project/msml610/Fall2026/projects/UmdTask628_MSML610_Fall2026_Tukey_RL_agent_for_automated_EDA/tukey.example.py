@@ -457,9 +457,10 @@ display(relatives)
 # sort-by-relatives stays near 0.5 (0.52-0.54, every interval includes 0.5);
 # on the edges both orient, the policies match the true graph 0.61 of the
 # time (on validation, over all their oriented unidentifiable edges, 0.58
-# against the rule's 0.52; difference not tested, the edge sets differ);
-# above chance, which is consistent with a regularity of the simulator, not
-# proof of one.
+# against the rule's 0.52, from `results/m4/reversible_orientation_dev.json`,
+# which this cell does not show; difference not tested, the edge sets
+# differ); above chance, which is consistent with a regularity of the
+# simulator, not proof of one.
 
 # %% [markdown]
 # ## Cell 4.4: A fixed tool order, and the right answer from the wrong graph
@@ -469,8 +470,10 @@ display(relatives)
 #
 # **Description**
 # - `step_only_accuracy`: how well the step index alone predicts the next
-#   tool (0.9 or more counts as a fixed sequence); the main-to-shape score
-#   gaps of Cell 4.1 show whether a fixed order costs accuracy
+#   tool (0.9 or more counts as a fixed sequence), over each arm's seeds
+#   together and by kind of tool, not by the variables tested; the
+#   main-to-shape score gaps of Cell 4.1 show whether a fixed order costs
+#   accuracy
 # - `right_answer_wrong_graph`: share of main-suite graphs that predict held-out
 #   data almost as well as the truth (`pred_frac` >= 0.95) with a DAG-SHD of 3
 #   or more
@@ -492,7 +495,9 @@ display(
 #
 # **Description**
 # - Observed U: the correct graph has no T1-T2 edge, and a CI test of T1 and
-#   T2 given U reveals it (`tested_t1_t2_given_u`)
+#   T2 given U reveals it (`tested_t1_t2_given_u`, for the agents that call
+#   tools); FCI's stored records hold no edge list, so its `t1_t2_adjacent`
+#   is empty
 # - Hidden U (variants a-c): the correct answer keeps T1 and T2 adjacent
 #   without a causal direction, which a DAG cannot express; keeping the pair
 #   adjacent is credited, directing it is an overclaim; FCI is the reference
