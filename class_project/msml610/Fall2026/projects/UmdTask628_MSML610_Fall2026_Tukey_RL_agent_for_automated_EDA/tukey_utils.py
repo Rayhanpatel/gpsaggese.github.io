@@ -1285,6 +1285,10 @@ def example_cell4_5_load_confounding(path: str) -> pd.DataFrame:
             # other methods the record holds 0 by construction.
             if agent not in _TOOL_AGENTS:
                 row.pop("tested_t1_t2_given_u", None)
+            # FCI's records hold no edge list, so its T1-T2 adjacency was not
+            # measured: the stored report's 0 is a placeholder.
+            if agent == "fci":
+                row.pop("t1_t2_adjacent", None)
             rows.append(row)
     return pd.DataFrame(rows).round(3)
 

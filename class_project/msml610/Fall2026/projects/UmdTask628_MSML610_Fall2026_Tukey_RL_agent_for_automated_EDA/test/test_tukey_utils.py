@@ -1,8 +1,9 @@
 """
-Test the notebook helpers: the Milestone 2 table and the Milestone 3 cells.
+Test the notebook helpers: the Milestone 2 table and the Milestone 3 and 4 cells.
 
 Covered: the Milestone 2 table loader and its PC counts; the Milestone 3
-result tables, the policy description, greedy play and the budget curve.
+result tables, the policy description, greedy play and the budget curve; the
+Milestone 4 confounder table.
 
 Import as:
 
@@ -331,3 +332,59 @@ class Test_cell4_4_budget_curve(hunitest.TestCase):
         table = utils.cell4_4_budget_curve(policy, inst, b_match, fractions)
         # Check outputs.
         self.assertEqual(table["budget"].tolist(), [0, 5, 10])
+
+
+# #############################################################################
+# Test_example_cell4_5_load_confounding
+# #############################################################################
+
+
+class Test_example_cell4_5_load_confounding(hunitest.TestCase):
+    """
+    Test `tukey_utils.example_cell4_5_load_confounding()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that a row shows only the flags its agent's records can hold.
+
+        A policy calls tools and emits edges; PC emits edges without tool
+        calls; FCI's records hold neither tool calls nor an edge list.
+        """
+        # Prepare inputs.
+        report = {
+            "tables": {
+                "conf_observed": {
+                    "m3": {
+                        "t1_t2_adjacent": {"mean": 0.1},
+                        "tested_t1_t2_given_u": {"mean": 1.0},
+                    },
+                    "pc": {
+                        "t1_t2_adjacent": {"mean": 0.05},
+                        "tested_t1_t2_given_u": {"mean": 0.0},
+                    },
+                    "fci": {
+                        "t1_t2_adjacent": {"mean": 0.0},
+                        "tested_t1_t2_given_u": {"mean": 0.0},
+                    },
+                }
+            }
+        }
+        path = os.path.join(self.get_scratch_space(), "report.json")
+        with open(path, "w") as file:
+            json.dump(report, file)
+        # Prepare outputs.
+        expected = (
+            "m3: adjacent 0.1, tested 1.0; "
+            "pc: adjacent 0.05, tested nan; "
+            "fci: adjacent nan, tested nan"
+        )
+        # Run test.
+        table = utils.example_cell4_5_load_confounding(path)
+        # Check outputs.
+        actual = "; ".join(
+            f"{row['agent']}: adjacent {row['t1_t2_adjacent']}, "
+            f"tested {row['tested_t1_t2_given_u']}"
+            for _, row in table.iterrows()
+        )
+        self.assert_equal(actual, expected)

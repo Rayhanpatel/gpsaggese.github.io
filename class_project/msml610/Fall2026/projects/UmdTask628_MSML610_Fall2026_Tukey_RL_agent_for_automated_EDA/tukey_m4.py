@@ -4,7 +4,8 @@ Milestone 4: play policies and methods on the M4 suites, then analyse them.
 - `play_policy()` and `run_method()` return one record per graph: every
   scalar score key, the emitted edges, the tool-call sequence (one letter per
   call) and, on the observed-confounder suite, whether T1 and T2 were tested
-  given U and whether they ended up adjacent
+  given U and whether they ended up adjacent (None where a method makes no
+  tool calls or its output has no edge list)
 - The analyses follow plan 5.5: curriculum vs none per suite, transfer to
   other sizes, families and shapes, the variance and relatives shortcuts,
   tool-pattern overfitting, confounding, and prediction vs structure
@@ -236,6 +237,12 @@ def run_method(
                 [int(i), int(j)] for i, j in np.argwhere(output.adjacency == 1)
             ]
         record = _record(scores, edges, [], inst)
+        if "tested_t1_t2_given_u" in record:
+            # A classical method makes no tool calls, and a PAG output has no
+            # edge list here: the flags built from them were not measured.
+            record["tested_t1_t2_given_u"] = None
+            if output.kind == "pag":
+                record["t1_t2_adjacent"] = None
         if output.kind == "pdag":
             # `edges` lists an undirected edge and a bidirected conflict alike
             # (both orders); the marks keep them apart.

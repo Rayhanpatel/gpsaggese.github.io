@@ -297,6 +297,30 @@ class Test_records(hunitest.TestCase):
         self.assertEqual(capped["calls_seq"], free["calls_seq"][:budget])
         self.assertIsNotNone(capped["score"])
 
+    def test5(self) -> None:
+        """
+        Methods without tool calls or an edge list leave their flags unset.
+        """
+        # Prepare inputs.
+        cfg = tenv.GraphConfig(
+            n_nodes=6,
+            n_edges=2,
+            family="sklearn_confounder",
+            confounder="observed",
+        )
+        inst = tenv.sample_instance(cfg, 0)
+        # Run test.
+        pc = tm4.run_method("pc", {}, inst)
+        fci = tm4.run_method("fci", {}, inst)
+        # Check outputs.
+        # PC makes no tool calls but emits edges: only the test flag is unset.
+        self.assertIsNone(pc["tested_t1_t2_given_u"])
+        self.assertIsInstance(pc["t1_t2_adjacent"], bool)
+        # FCI's PAG has no edge list here: neither flag was measured.
+        self.assertEqual(fci["edges"], [])
+        self.assertIsNone(fci["tested_t1_t2_given_u"])
+        self.assertIsNone(fci["t1_t2_adjacent"])
+
 
 class Test_reference_agreement(hunitest.TestCase):
     """
