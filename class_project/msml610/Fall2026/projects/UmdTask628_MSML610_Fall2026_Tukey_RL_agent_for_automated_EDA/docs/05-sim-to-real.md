@@ -62,9 +62,21 @@
   cannot orient, the policies agree with sort-by-relatives 0.53 [0.49, 0.57],
   0.52 [0.48, 0.57] and 0.54 [0.49, 0.58] (Milestone 3, curriculum, no
   curriculum); every interval includes 0.5
+  - On those edges (the ones both the policy and sort-by-relatives emit) each
+    arm matches the true direction 0.61 [0.57, 0.65] of the time
+    (`relatives` in the report). That is above chance, which is consistent
+    with a regularity of the simulator but does not prove one; the criterion
+    tests one shortcut, and what the policies use here is not identified. It
+    is not the column order, which the generator permutes
 - **Fixed tool order (5): not found.** A predictor that knows only the step
   index guesses 77-78% of the calls (the line is 90%), and 86-91% of the call
   sequences are distinct
+  - The check pools each arm's seeds and looks at the kind of tool, not at
+    the variables tested. A predictor that always names the most frequent
+    tool scores that tool's share of the calls, and independence tests are
+    80-82% of the policies' calls on the validation suites, so 77-78% is
+    about what the tool mix alone gives. Values per seed cannot be recomputed
+    from the stored report
 - **Right answer from the wrong graph (7):** 24-26% of the policies'
   main-suite graphs predict held-out data almost as well as the true graph
   (`pred_frac` >= 0.95) with a DAG-SHD of 3 or more, against 9.5% for the rule
@@ -144,8 +156,8 @@
   log-likelihood gain over 20 splits, and on split 0 the edges that domain
   knowledge rules out (`results/post_audit/diabetes_violations.json`)
 - GES, DirectLiNGAM and sort-by-relatives fit held-out data better (3.9 nats
-  per sample) than the policies (2.6-2.7) and the rule (2.8), with denser
-  graphs; PC fits better too (3.0), with fewer edges
+  per sample) than the policies (arm means 2.6-2.7) and the rule (2.8), with
+  denser graphs; PC fits better too (3.0), with fewer edges
 - Rule violations: the policies break a rule 2-6 times, the prototype's rule
   4 times; DirectLiNGAM 11 times with 10 of its 31 edges (`y -> age` breaks
   two rules); PC's 3 are undirected edges (possible, not definite
@@ -163,14 +175,17 @@
   calls (`results/m4/tool_shares_dev.json`); on Gaussian edges the data cannot
   orient, their orientations match the true graph 0.58 of the time against
   the rule's 0.52, a difference not tested (the edge sets differ;
-  `results/m4/reversible_orientation_dev.json`)
+  `results/m4/reversible_orientation_dev.json`); the sealed figure, on the
+  edges sort-by-relatives also emits, is under criterion 4
 - **Budget deviation.** The frozen plan says every arm and method is
   evaluated at the matched budget; only the learned policies were. The rule
   and `scripted_plus` ran uncapped, and the classical methods have no tool
   budget. Main-suite mean calls: Milestone 3 policy 66.7, rule 72.5,
-  `scripted_plus` 145.9, PC 150.0 tests (147.0 corrected). No criterion
-  depends on these budgets: the curriculum test compares two capped policies
-  (`results/post_audit/m4_budget_deviation.json`)
+  `scripted_plus` 145.9, PC 150.0 tests (147.0 corrected). The curriculum
+  test, the variance check and the tool-order check compare or describe
+  capped policies only. The other criteria set the policies next to the rule
+  or to methods without a tool budget, so those comparisons are not at equal
+  budgets (`results/post_audit/m4_budget_deviation.json`)
 - **Withdrawn after the audit.** PC's and GES's diagnostics on the sealed
   suites were computed from one arbitrary DAG extension of their PDAG.
   Orientation accuracy is withdrawn for both on every sealed suite, and PC's
@@ -195,3 +210,15 @@
 - Commands: the README lists which `tukey_eval_m4.py` commands run from a
   clean clone and which need the training runs, and how to start a short
   curriculum training
+- Not re-checkable from this repository:
+  - The intervals: the report stores the finished intervals, not the
+    per-graph records behind them
+  - The sealed runs: of the 44 inputs the freeze record names, the plan, the
+    matched budgets and the four Sachs files are here; the 23 manifests, the
+    14 policies and `results/m4/real_calibration.json` (the source of the
+    calibrated choice in `real_final.json`) are not
+  - Three files the post-audit records name: `tukey_post_audit.py`,
+    `results/post_audit/m4_dev_pdag.json` and `results/m4/dev_report.json`
+  - `real_final.json` predates two keys that `reference_agreement()` now
+    returns (`n_shared`, `orientation_coverage`); the function is otherwise
+    unchanged
