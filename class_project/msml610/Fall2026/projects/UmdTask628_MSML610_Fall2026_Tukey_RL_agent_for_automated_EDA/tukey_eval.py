@@ -957,7 +957,7 @@ def _confirmatory(
 
     Meant for a run prepared with `run_job.sh --confirmatory <freeze_name>`,
     whose host-side check matched the code and image to the freeze record;
-    what is checked here is in `_check_freeze()`. The frozen plan
+    what is checked here is in `check_freeze()`. The frozen plan
     `configs/<freeze_name>_confirmatory.json` names the sealed sets, the
     policy arms (checkpoints, budget fraction), the non-learned methods with
     their parameters, the primary comparison and the budget curve; every
