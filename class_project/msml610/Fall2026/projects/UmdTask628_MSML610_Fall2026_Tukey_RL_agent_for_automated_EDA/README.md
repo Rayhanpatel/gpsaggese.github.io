@@ -143,7 +143,7 @@
   measured on the same laptop):
 
   ```bash
-  > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset m4_curriculum --out_dir tmp.curriculum_s0 --seed 0 --set phases=ABCD --set bc_iters=60 --set dec_iters=40 --set tool_iters=10 --set refresh_iters=20 --set eval_set=V_main --set eval_graphs=0 --set final_eval_graphs=0 --set eval_every=0"
+  > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset m4_curriculum --dst_dir tmp.curriculum_s0 --seed 0 --set phases=ABCD --set bc_iters=60 --set dec_iters=40 --set tool_iters=10 --set refresh_iters=20 --set eval_set=V_main --set eval_graphs=0 --set final_eval_graphs=0 --set eval_every=0"
   ```
 
   In `tmp.curriculum_s0/train_log.jsonl` every phase moves through the four
