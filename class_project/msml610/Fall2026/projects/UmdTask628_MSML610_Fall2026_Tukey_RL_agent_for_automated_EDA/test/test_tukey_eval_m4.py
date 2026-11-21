@@ -69,6 +69,7 @@ class Test_tukey_eval_m4_py(hunitest.TestCase):
         # Check outputs.
         self.assertFalse(os.path.exists(out))
 
+
 def _save_untrained_policy(path: str, toolset: str) -> None:
     """
     Save an untrained policy in the trainer's checkpoint format.
@@ -87,6 +88,7 @@ def _save_untrained_policy(path: str, toolset: str) -> None:
         path,
     )
 
+
 class Test_m4_instances(hunitest.TestCase):
     """
     M4 suites are sampled one at a time, not all at once.
@@ -104,6 +106,7 @@ class Test_m4_instances(hunitest.TestCase):
         name, instances = next(suites)
         self.assertEqual(name, "V_m4_conf_hidden_a")
         self.assertEqual(len(instances), 200)
+
 
 class Test_sim_to_real_gap(hunitest.TestCase):
     """
@@ -157,6 +160,7 @@ class Test_sim_to_real_gap(hunitest.TestCase):
         )
         self.assertEqual(sorted(gap["pc"]["zenodo"]), ["skeleton_f1"])
 
+
 def _fake_plan(root: str, src: str) -> str:
     """
     Save one untrained policy per arm and an M4 plan naming them.
@@ -180,6 +184,7 @@ def _fake_plan(root: str, src: str) -> str:
         with open(os.path.join(base, plan_rel), "w") as file:
             json.dump({"arms": arms}, file)
     return plan_rel
+
 
 class Test_real_data_calibration(hunitest.TestCase):
     """
@@ -217,6 +222,7 @@ class Test_real_data_calibration(hunitest.TestCase):
         self.assertIn("m3_s0", sim["agents"])
         self.assertGreater(sim["agents"]["pc"]["calls"], 0)
         self.assertNotIn("sachs", report)
+
 
 class Test_real_data_final(hunitest.TestCase):
     """

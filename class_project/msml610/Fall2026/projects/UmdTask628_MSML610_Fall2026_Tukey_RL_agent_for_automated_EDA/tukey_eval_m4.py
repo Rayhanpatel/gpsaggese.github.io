@@ -83,6 +83,7 @@ _M4_KEYS = [
     "t1_t2_adjacent",
 ]
 
+
 def _m4_instances(
     suites: List[str], manifest_dir: str, sealed: bool
 ) -> Iterator[Tuple[str, List[tenv.Instance]]]:
@@ -104,6 +105,7 @@ def _m4_instances(
             for seed, cfg, sha256 in items
         ]
         yield suite, instances
+
 
 def _m4_access(
     suites: List[str],
@@ -140,6 +142,7 @@ def _m4_access(
         "Every input of the confirmatory evaluation must be frozen",
     )
     return True, run_id
+
 
 def _m4_policy(
     checkpoint: str,
@@ -199,6 +202,7 @@ def _m4_policy(
         json.dump(output, file)
         file.write("\n")
 
+
 def _m4_method_task(
     task: Tuple[str, Dict[str, Any], tenv.Instance, Optional[int]],
 ) -> Dict:
@@ -210,6 +214,7 @@ def _m4_method_task(
     """
     method, params, inst, budget = task
     return tm4.run_method(method, params, inst, budget=budget)
+
 
 def _m4_methods(
     method: str,
@@ -271,6 +276,7 @@ def _m4_methods(
     with open(out, "w") as file:
         json.dump(output, file)
         file.write("\n")
+
 
 def _m4_report(
     inputs: List[str],
@@ -383,6 +389,7 @@ def _m4_report(
         file.write("\n")
     return report
 
+
 def _reversible_orientation(
     inputs: List[str], suite: str, manifest_dir: str, out: str
 ) -> Dict[str, Any]:
@@ -424,6 +431,7 @@ def _reversible_orientation(
         file.write("\n")
     return report
 
+
 def _tool_shares(inputs: List[str], out: str) -> Dict[str, Any]:
     """
     Report each agent's tool calls by tool, over every suite of its outputs.
@@ -446,6 +454,7 @@ def _tool_shares(inputs: List[str], out: str) -> Dict[str, Any]:
         file.write("\n")
     return report
 
+
 # Methods run on the real data, with their parameters.
 _REAL_METHODS = {
     "proto_scripted": {},
@@ -455,6 +464,7 @@ _REAL_METHODS = {
     "direct_lingam": {},
     "rel_sort_regress": {"alpha": 0.05},
 }
+
 
 def _real_method_graph(
     method: str, params: Dict[str, Any], x_train: np.ndarray
@@ -484,6 +494,7 @@ def _real_method_graph(
         dag = extension if extendable else None
     return output.adjacency, dag, output.n_ci_tests, output.bidirected
 
+
 def _real_agents(
     plan: Dict[str, Any], project_root: str
 ) -> Dict[str, List[Tuple[tpolic.TukeyPolicy, Dict[str, Any]]]]:
@@ -501,6 +512,7 @@ def _real_agents(
             for path in plan["arms"][arm]["checkpoints"]
         ]
     return agents
+
 
 def _real_split(
     x_train: np.ndarray,
@@ -537,6 +549,7 @@ def _real_split(
             gain = tm4.heldout_gain(B, x_train, x_test)
             results[f"{arm}_s{k}"] = (B, gain, n_calls, None)
     return results
+
 
 def _real_dataset(
     x: np.ndarray,
@@ -578,6 +591,7 @@ def _real_dataset(
         }
     return report
 
+
 # Simulated graphs of the Sachs data's size, by real-data mode.
 _SIM_MATCHED = {"calibration": "V_sachs_matched", "final": "T_sachs_matched"}
 
@@ -586,6 +600,7 @@ _GAP_MEASURES = ("skeleton_f1", "orientation_accuracy", "shd")
 
 # Policies of a process playing simulated graphs (set by `_init_sim_worker()`).
 _SIM_AGENTS: Dict[str, List[Tuple[tpolic.TukeyPolicy, Dict[str, Any]]]] = {}
+
 
 def _init_sim_worker(plan: Dict[str, Any], project_root: str) -> None:
     """
@@ -597,6 +612,7 @@ def _init_sim_worker(plan: Dict[str, Any], project_root: str) -> None:
     torch.set_num_threads(1)
     _SIM_AGENTS.clear()
     _SIM_AGENTS.update(_real_agents(plan, project_root))
+
 
 def _sim_graph_task(
     item: Tuple[int, tenv.GraphConfig, str],
@@ -619,6 +635,7 @@ def _sim_graph_task(
         for name, (A, gain, n_calls, _) in results.items()
     }
     return record
+
 
 def _sim_matched(
     set_name: str,
@@ -678,6 +695,7 @@ def _sim_matched(
         summary["agents"][name] = means
     return summary, values
 
+
 def _sim_to_real_gap(
     values: Dict[str, Dict[str, List[Optional[float]]]], sachs: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -712,6 +730,7 @@ def _sim_to_real_gap(
                 }
             gap[name][source] = measures
     return gap
+
 
 def _real_data(
     mode: str,
@@ -966,6 +985,7 @@ def _parse() -> argparse.ArgumentParser:
     )
     hparser.add_verbosity_arg(parser)
     return parser
+
 
 def _main(parser: argparse.ArgumentParser) -> None:
     args = parser.parse_args()
