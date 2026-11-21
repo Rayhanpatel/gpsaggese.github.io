@@ -68,6 +68,14 @@ class Test_load_sachs(hunitest.TestCase):
         self.assertEqual((x_train.shape[0], x_test.shape[0]), (571, 282))
         np.testing.assert_allclose(x_train.mean(axis=0), 0.0, atol=1e-12)
         np.testing.assert_allclose(x_train.std(axis=0), 1.0, atol=1e-12)
+        # The held-out rows are shifted and scaled with the training rows'
+        # statistics, so their own means are not 0.
+        rows = np.random.default_rng(0).permutation(x.shape[0])
+        train, test = x[rows[:571]], x[rows[571:]]
+        np.testing.assert_allclose(
+            x_test, (test - train.mean(axis=0)) / train.std(axis=0), atol=1e-12
+        )
+        self.assertGreater(np.abs(x_test.mean(axis=0)).max(), 0.01)
 
 
 class Test_load_sachs_reference(hunitest.TestCase):

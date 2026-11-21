@@ -13,7 +13,9 @@ import logging
 import os
 import types
 import unittest.mock as umock
+from typing import Dict, List
 
+import numpy as np
 import torch
 
 import helpers.hunit_test as hunitest
@@ -47,6 +49,93 @@ class Test_m4_report_access(hunitest.TestCase):
                 [path], "configs/sets", os.path.join(root, "r.json")
             )
         self.assertIn("Sealed sets need --freeze_name", str(context.exception))
+
+
+def _save_records(
+    path: str, agent: str, suites: Dict[str, List[float]]
+) -> None:
+    """
+    Save one seed's records in the format `m4_policy` writes.
+
+    Every graph predicts well (`pred_frac` 0.97) with a DAG-SHD of 3 and the
+    call sequence "cc".
+
+    :param path: output file
+    :param agent: arm label
+    :param suites: the score of each graph, by suite name
+    """
+    output = {
+        "agent": agent,
+        "suites": {
+            suite: [
+                {
+                    "seed": k,
+                    "score": score,
+                    "shd_dag": 3.0,
+                    "pred_frac": 0.97,
+                    "calls_seq": "cc",
+                }
+                for k, score in enumerate(scores)
+            ]
+            for suite, scores in suites.items()
+        },
+    }
+    with open(path, "w") as file:
+        json.dump(output, file)
+
+
+class Test_m4_report(hunitest.TestCase):
+    """
+    Run the M4 report on small hand-made development records.
+    """
+
+    def test1(self) -> None:
+        """
+        Two seeds per arm, two graphs: the test is curriculum minus none.
+        """
+        # Prepare inputs.
+        root = self.get_scratch_space()
+        chains = {"V_m4_chain_8": [-0.5, -0.5]}
+        runs = [
+            ("curriculum", {"V_m4_main": [-0.2, -0.3], **chains}),
+            ("curriculum", {"V_m4_main": [-0.4, -0.3], **chains}),
+            ("no_curriculum", {"V_m4_main": [-0.5, -0.4]}),
+            ("no_curriculum", {"V_m4_main": [-0.5, -0.6]}),
+        ]
+        paths = []
+        for k, (agent, suites) in enumerate(runs):
+            paths.append(os.path.join(root, f"records_{k}.json"))
+            _save_records(paths[-1], agent, suites)
+        out = os.path.join(root, "report.json")
+        # Run test.
+        report = tevm4._m4_report(paths, "configs/sets", out)
+        # Check outputs.
+        self.assertEqual(report["sets"], "V_m4_*")
+        main = report["tables"]["main"]
+        self.assertEqual(main["curriculum"]["n_seeds"], 2)
+        self.assertAlmostEqual(main["curriculum"]["score"]["mean"], -0.3)
+        self.assertAlmostEqual(main["no_curriculum"]["score"]["mean"], -0.5)
+        # On each graph the curriculum's two seeds average -0.3 and the other
+        # arm's -0.5, so the difference is +0.2 on both graphs.
+        difference = report["curriculum_vs_none"]["main"]["score"]
+        self.assertEqual(difference["n_graphs"], 2)
+        self.assertAlmostEqual(difference["mean"], 0.2, places=12)
+        np.testing.assert_allclose(difference["ci"], [0.2, 0.2], atol=1e-12)
+        # Only the curriculum ran on chains: no comparison there, and a
+        # transfer drop of -0.5 - (-0.3).
+        self.assertEqual(sorted(report["curriculum_vs_none"]), ["main"])
+        self.assertEqual(sorted(report["transfer"]), ["curriculum"])
+        drop = report["transfer"]["curriculum"]["chain_8"]
+        self.assertAlmostEqual(drop, -0.2, places=12)
+        # Every graph predicts well with a DAG-SHD of 3, with the same calls.
+        wrong = report["right_answer_wrong_graph"]
+        self.assertEqual(wrong["curriculum"]["share"], 1.0)
+        patterns = report["tool_patterns"]["no_curriculum"]
+        self.assertTrue(patterns["fixed_sequence"])
+        # The shortcut analyses need suites that are not among the inputs.
+        self.assertNotIn("variance_shortcut", report)
+        self.assertNotIn("relatives", report)
+        self.assertTrue(os.path.exists(out))
 
 
 class Test_tukey_eval_m4_py(hunitest.TestCase):
@@ -222,6 +311,12 @@ class Test_real_data_calibration(hunitest.TestCase):
         self.assertIn("m3_s0", sim["agents"])
         self.assertGreater(sim["agents"]["pc"]["calls"], 0)
         self.assertNotIn("sachs", report)
+        # The calibration file: 43 of its 902 x 11 entries are at the limit.
+        self.assertAlmostEqual(
+            report["sachs_calibration"]["share_at_detector_limit"],
+            43 / 9922,
+            places=12,
+        )
 
 
 class Test_real_data_final(hunitest.TestCase):
@@ -296,6 +391,10 @@ class Test_real_data_final(hunitest.TestCase):
             self.assertNotIn("shd", gap["zenodo"])
         self.assertEqual(
             report["sachs"]["empty"]["agreement"]["bnlearn"]["shd"], 17.0
+        )
+        # The evaluation file: 39 of its 853 x 11 entries are at the limit.
+        self.assertAlmostEqual(
+            report["sachs"]["share_at_detector_limit"], 39 / 9383, places=12
         )
         self.assertEqual(report["sim_matched"]["set"], "T_sachs_matched")
         self.assertIn("violations", report["diabetes"]["ges"])
