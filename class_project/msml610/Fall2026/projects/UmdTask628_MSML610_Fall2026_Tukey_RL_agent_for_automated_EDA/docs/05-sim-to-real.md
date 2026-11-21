@@ -203,7 +203,7 @@
 
 ## How to Re-check
 
-- Tests: `test_tukey_m4.py` (24), `test_tukey_eval_m4.py` (6) and
+- Tests: `test_tukey_m4.py` (35), `test_tukey_eval_m4.py` (8) and
   `test_tukey_real_data.py` (9) run with the others (`./run_tests.sh`)
 - Notebooks: the example notebook's Part 4 reads the stored files; the API
   notebook's Part 5 runs live (Cell 5.3 plays the Milestone 3 checkpoint)

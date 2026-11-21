@@ -29,8 +29,8 @@
   a smoke training of about 2 minutes; `helpers` at `ddbf1dda`, the tip of its
   master, because the commit that master pins could not be fetched); this PR,
   stacked on `PR_R1`, adds Milestone 4 for the final submission, rechecked on
-  Nov 21 on that Milestone 3 (380 tests, both notebooks, a curriculum smoke
-  training; the same `helpers`)
+  Nov 21 on that Milestone 3, after a code review that added 14 tests (394
+  tests, both notebooks, a curriculum smoke training; the same `helpers`)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
@@ -50,7 +50,7 @@
 | `results/post_audit/` | Three more files from the audit: the corrected diabetes violations, the budget deviation and the withdrawn PC and GES diagnostics of the sealed suites |
 | `docs/05-sim-to-real.md` | The Milestone 4 report: what generalizes, the failure modes, the curriculum, real data, and what the results do not show |
 | `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | The API notebook's Part 5 (live: mutual information, a hidden confounder, real data) and the example notebook's Part 4 (the stored results) |
-| `test/` | `test_tukey_m4.py` (24 tests), `test_tukey_eval_m4.py` (6) and `test_tukey_real_data.py` (9) |
+| `test/` | `test_tukey_m4.py` (35 tests), `test_tukey_eval_m4.py` (8) and `test_tukey_real_data.py` (9); two more in `test_tukey_utils.py` for the Part 4 tables |
 
 ## From `PR_R1`: Milestone 3
 
@@ -240,7 +240,8 @@
   4) and discussed in [`docs/05-sim-to-real.md`](docs/05-sim-to-real.md):
   - On 22 sealed suites the policies score above the rule on 17-18 of the 19
     with a score and below GES on 15-16; the curriculum is ahead of no
-    curriculum on 9 (+0.024 on the main suite), level on 8 and behind on 2
+    curriculum on 9 (+0.024 on the main suite), not distinguishable on 8 and
+    behind on 2
   - No variance shortcut, sort-by-relatives shortcut or fixed tool order was
     found
   - On real protein data (Sachs et al. 2005) every method scores low:

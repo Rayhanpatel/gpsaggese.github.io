@@ -28,7 +28,7 @@
   both notebooks); Milestones 1-3 rechecked Nov 21 for `PR_R1` on the merged
   master (340 tests, both notebooks, a smoke training of about 2 minutes;
   `helpers` at `ddbf1dda`); Milestones 1-4 rechecked Nov 21 for `PR_G1` on that
-  Milestone 3 (380 tests, both notebooks, a curriculum smoke training)
+  Milestone 3 (394 tests, both notebooks, a curriculum smoke training)
 
 ## Findings
 
@@ -117,6 +117,9 @@
 | 2026-11-21 | `PR_G1` moved onto the rebased `PR_R1`: 380 tests passed,  |
 |            | both notebooks ran, curriculum smoke training in about 3.5 |
 |            | minutes                                                    |
+| 2026-11-21 | `PR_G1` fixed after a code review, 14 tests added: 394     |
+|            | tests passed, both notebooks ran, curriculum smoke         |
+|            | training in about 3.5 minutes                              |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line
