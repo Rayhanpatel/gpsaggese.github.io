@@ -2,6 +2,12 @@
 
 - Data for the Milestone 4 real-data evaluation, loaded through
   `tukey_real_data.py`, which checks the SHA-256 of every file before use
+- Why these files are in the repository: they are four small text files (two
+  tables of 44 KB and 47 KB, two edge lists of under 1 KB), the three from
+  the Zenodo record are published under CC BY 4.0, the tests and the API
+  notebook read them, and no policy is trained on them: the policies train on
+  simulated graphs only, one Sachs table chooses among trained policies
+  without labels, and the other is evaluated once
 
 ## Sachs Et Al. (2005) Flow Cytometry
 
