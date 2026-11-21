@@ -459,9 +459,10 @@ real, at_limit = utils.cell5_3_real_data(policy)
 print(f"Sachs values at the detector limit: {at_limit:.1%}")
 display(real)
 # Outcome: on this Sachs split the Milestone 3 policy, given the rule's 110
-# calls, emits exactly the rule's graph; on diabetes it stops after 278 of 358
-# calls with 22 edges against 17 and nearly the same held-out gain (2.273
-# against 2.275); both keep 4 edges that domain knowledge rules out.
+# calls, emits a graph with the rule's 10 edges and held-out gain (2.775); on
+# diabetes it stops after 278 of 358 calls with 22 edges against 17 and
+# nearly the same held-out gain (2.273 against 2.275); both graphs break a
+# rule of domain knowledge 4 times.
 
 # %% [markdown]
 # ## Summary: The Mental Model
