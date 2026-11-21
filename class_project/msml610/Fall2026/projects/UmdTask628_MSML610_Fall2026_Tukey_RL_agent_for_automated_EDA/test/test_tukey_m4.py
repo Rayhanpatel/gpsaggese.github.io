@@ -18,6 +18,7 @@ import tukey_m4 as tm4
 import tukey_policy as tpolic
 import tukey_scoring as tscore
 import tukey_scripted as tscrip
+import tukey_tools as ttools
 
 _LOG = logging.getLogger(__name__)
 
@@ -108,6 +109,92 @@ class Test_variance_shortcut(hunitest.TestCase):
         with self.assertRaises(AssertionError):
             tm4.variance_shortcut(arm, reference, masked)
 
+    def test4(self) -> None:
+        """
+        A rise 0.5 above the reference's is a shortcut; 0.25 above is not.
+        """
+        # Prepare inputs.
+        reference = {
+            "eqvar_raw": [_records([2.0] * 4, "cc")],
+            "eqvar_rescaled": [_records([3.0] * 4, "cc")],
+        }
+        masked = [_records([1.0] * 4, "cc")]
+        verdicts = []
+        for rescaled in (2.5, 2.25):
+            arm = {
+                "eqvar_raw": [_records([1.0] * 4, "vc")],
+                "eqvar_rescaled": [_records([rescaled] * 4, "vc")],
+            }
+            # Run test.
+            report = tm4.variance_shortcut(arm, reference, masked)
+            verdicts.append(
+                (report["drop_difference"]["mean"], report["shortcut"])
+            )
+        # Check outputs.
+        self.assertEqual(verdicts, [(0.5, True), (0.25, False)])
+
+    def test5(self) -> None:
+        """
+        A mean rise of 0.75 whose interval reaches below 0 is not a shortcut.
+        """
+        # Prepare inputs.
+        arm = {
+            "eqvar_raw": [_records([1.0, 1.0, 1.0, 1.0], "vc")],
+            "eqvar_rescaled": [_records([5.0, 0.5, 5.0, 0.5], "vc")],
+        }
+        reference = {
+            "eqvar_raw": [_records([2.0] * 4, "cc")],
+            "eqvar_rescaled": [_records([3.0] * 4, "cc")],
+        }
+        masked = [_records([1.0] * 4, "cc")]
+        # Run test.
+        report = tm4.variance_shortcut(arm, reference, masked)
+        # Check outputs.
+        # The per-graph differences are 3, -1.5, 3, -1.5: 1 resample in 16
+        # draws -1.5 four times, so the interval's lower bound is -1.5.
+        difference = report["drop_difference"]
+        self.assertAlmostEqual(difference["mean"], 0.75, places=12)
+        self.assertAlmostEqual(difference["ci"][0], -1.5, places=12)
+        self.assertTrue(report["routine_use"])
+        self.assertFalse(report["shortcut"])
+
+    def test6(self) -> None:
+        """
+        Two seeds: SHDs are averaged per graph, the use rate over episodes.
+        """
+        # Prepare inputs.
+        arm = {
+            "eqvar_raw": [
+                _records([1.0, 2.0, 3.0], "vc"),
+                _records([3.0, 2.0, 1.0], "cc"),
+            ],
+            "eqvar_rescaled": [
+                _records([4.0, 5.0, 6.0], "vc"),
+                _records([6.0, 5.0, 4.0], "cc"),
+            ],
+        }
+        reference = {
+            "eqvar_raw": [_records([2.0] * 3, "cc")],
+            "eqvar_rescaled": [_records([3.0] * 3, "cc")],
+        }
+        masked = [_records([2.0] * 3, "cc"), _records([2.0] * 3, "cc")]
+        # Run test.
+        report = tm4.variance_shortcut(arm, reference, masked)
+        # Check outputs.
+        # One of the two seeds calls `variance`: exactly half of the episodes,
+        # which counts as routine use.
+        self.assertEqual(report["variance_use_rate"], 0.5)
+        self.assertTrue(report["routine_use"])
+        # 3 graphs, not 2 seeds or 6 episodes; each graph's two seeds average
+        # to 2 on raw and 5 on rescaled data.
+        self.assertEqual(report["drop_arm"]["n_graphs"], 3)
+        self.assertEqual(report["drop_arm"]["ci"], [3.0, 3.0])
+        self.assertAlmostEqual(
+            report["drop_difference"]["mean"], 2.0, places=12
+        )
+        self.assertAlmostEqual(report["masking_effect"]["mean"], 0.0, places=12)
+        self.assertTrue(report["shortcut"])
+
 
 class Test_relatives_agreement(hunitest.TestCase):
     """
@@ -161,6 +248,36 @@ class Test_relatives_agreement(hunitest.TestCase):
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             tm4.relatives_agreement(runs, relatives, [inst])
+
+    def test4(self) -> None:
+        """
+        Agreement on every edge is the shortcut; on half of them it is not.
+        """
+        # Prepare inputs.
+        B = np.zeros((3, 3), dtype=int)
+        B[0, 1] = B[1, 2] = 1
+        seeds = range(4)
+        instances = [
+            types.SimpleNamespace(seed=seed, truth=types.SimpleNamespace(B=B))
+            for seed in seeds
+        ]
+        relatives = [{"seed": k, "edges": [[1, 0], [1, 2]]} for k in seeds]
+        same = [[{"seed": k, "edges": [[1, 0], [1, 2]]} for k in seeds]]
+        half = [[{"seed": k, "edges": [[0, 1], [1, 2]]} for k in seeds]]
+        # Run test.
+        report_same = tm4.relatives_agreement(same, relatives, instances)
+        report_half = tm4.relatives_agreement(half, relatives, instances)
+        # Check outputs.
+        self.assertEqual(report_same["n_edges"], 8)
+        self.assertEqual(report_same["agreement_ci"], [1.0, 1.0])
+        # Copying sort-by-relatives gets 1 -> 2 right and 1 -> 0 wrong.
+        self.assertEqual(report_same["accuracy_vs_truth"], 0.5)
+        self.assertTrue(report_same["shortcut"])
+        # Every graph agrees on 1 of 2 edges: the interval is [0.5, 0.5],
+        # which is not above 0.5.
+        self.assertEqual(report_half["agreement_ci"], [0.5, 0.5])
+        self.assertEqual(report_half["accuracy_vs_truth"], 1.0)
+        self.assertFalse(report_half["shortcut"])
 
 
 class Test_tool_patterns(hunitest.TestCase):
@@ -322,6 +439,119 @@ class Test_records(hunitest.TestCase):
         self.assertIsNone(fci["t1_t2_adjacent"])
 
 
+class Test_observed_confounder_info(hunitest.TestCase):
+    """
+    Check the two flags of the observed-confounder suite on hand-built cases.
+    """
+
+    @staticmethod
+    def helper() -> types.SimpleNamespace:
+        """
+        Build an instance in which U = 0 causes T1 = 2 and T2 = 4.
+
+        :return: object with the true adjacency as `truth.B`
+        """
+        B = np.zeros((6, 6), dtype=int)
+        B[0, 2] = B[0, 4] = 1
+        inst = types.SimpleNamespace(truth=types.SimpleNamespace(B=B))
+        return inst
+
+    def test1(self) -> None:
+        """
+        Only an independence test of T1 and T2 with U in its set counts.
+        """
+        # Prepare inputs.
+        inst = self.helper()
+        histories = {
+            "given U": [ttools.Action(ttools.CI_TEST, (2, 4, 0))],
+            "given U and 1": [ttools.Action(ttools.CI_TEST, (2, 4, 0, 1))],
+            "given 1": [ttools.Action(ttools.CI_TEST, (2, 4, 1))],
+            "other pair": [ttools.Action(ttools.CI_TEST, (2, 3, 0))],
+            "regression": [ttools.Action(ttools.REGRESS, (2, 4, 0))],
+            "no call": [],
+        }
+        # Run test.
+        tested = [
+            name
+            for name, history in histories.items()
+            if tm4._observed_confounder_info(inst, history, [])[
+                "tested_t1_t2_given_u"
+            ]
+        ]
+        # Check outputs.
+        self.assertEqual(tested, ["given U", "given U and 1"])
+
+    def test2(self) -> None:
+        """
+        T1 and T2 are adjacent when an edge joins them in either direction.
+        """
+        # Prepare inputs.
+        inst = self.helper()
+        graphs = {
+            "T1 -> T2": [[2, 4]],
+            "T2 -> T1": [[4, 2]],
+            "through U": [[0, 2], [0, 4]],
+            "empty": [],
+        }
+        # Run test.
+        adjacent = [
+            name
+            for name, edges in graphs.items()
+            if tm4._observed_confounder_info(inst, [], edges)["t1_t2_adjacent"]
+        ]
+        # Check outputs.
+        self.assertEqual(adjacent, ["T1 -> T2", "T2 -> T1"])
+
+
+class Test_summaries(hunitest.TestCase):
+    """
+    Check the seed and graph averages behind the report's tables and tests.
+    """
+
+    def test1(self) -> None:
+        """
+        Two seeds on two graphs: a mean per graph first, then over graphs.
+        """
+        # Prepare inputs.
+        runs = [
+            [{"seed": 1, "score": -0.1}, {"seed": 2, "score": -0.4}],
+            [{"seed": 1, "score": -0.5}, {"seed": 2, "score": None}],
+        ]
+        # Run test.
+        summary = tm4.suite_summary(runs, ["score", "shd_pag"])
+        # Check outputs.
+        self.assertEqual((summary["n_seeds"], summary["n_graphs"]), (2, 2))
+        # Graph 1 averages -0.1 and -0.5; graph 2 has one seed's -0.4.
+        np.testing.assert_allclose(
+            tm4.graph_means(runs, "score"), [-0.3, -0.4], atol=1e-12
+        )
+        self.assertAlmostEqual(summary["score"]["mean"], -0.35, places=12)
+        # Seed 1 averages -0.1 and -0.4; seed 2 scored one graph.
+        np.testing.assert_allclose(
+            summary["score"]["per_seed"], [-0.25, -0.5], atol=1e-12
+        )
+        # A key no record holds is left out.
+        self.assertNotIn("shd_pag", summary)
+
+    def test2(self) -> None:
+        """
+        A paired difference keeps the graphs both sides scored, with its sign.
+        """
+        # Prepare inputs.
+        a = np.array([1.0, 2.0, np.nan, 5.0])
+        b = np.array([1.0, 1.0, 1.0, np.nan])
+        # Run test.
+        summary = tm4.paired_difference(a, b)
+        # Check outputs.
+        # Differences 0 and 1 on the two graphs that have both values.
+        self.assertEqual(summary["n_graphs"], 2)
+        self.assertEqual(summary["mean"], 0.5)
+        # A resample of two graphs averages 0, 0.5 or 1 (1, 2 and 1 in 4).
+        self.assertEqual(summary["ci"], [0.0, 1.0])
+        # Swapping the sides flips the sign.
+        self.assertEqual(tm4.paired_difference(b, a)["mean"], -0.5)
+
+
 class Test_reference_agreement(hunitest.TestCase):
     """
     Check agreement with a reference graph, including a cyclic one.
@@ -371,6 +601,29 @@ class Test_reference_agreement(hunitest.TestCase):
         self.assertEqual(report["n_oriented_shared"], 0.0)
         self.assertIsNone(report["orientation_accuracy"])
 
+    def test4(self) -> None:
+        """
+        Three of four reference pairs found, one of the three reversed.
+        """
+        # Prepare inputs.
+        A_hat = np.zeros((5, 5), dtype=int)
+        A_hat[0, 1] = A_hat[1, 2] = A_hat[3, 2] = 1
+        B_ref = np.zeros((5, 5), dtype=int)
+        B_ref[0, 1] = B_ref[1, 2] = B_ref[2, 3] = B_ref[0, 4] = 1
+        # Run test.
+        report = tm4.reference_agreement(A_hat, B_ref)
+        # Check outputs.
+        self.assertEqual(report["skeleton_precision"], 1.0)
+        self.assertEqual(report["skeleton_recall"], 0.75)
+        self.assertAlmostEqual(report["skeleton_f1"], 6 / 7, places=12)
+        self.assertEqual(report["n_oriented_shared"], 3.0)
+        # 0 -> 1 and 1 -> 2 match the reference and 3 -> 2 reverses it; with
+        # the reference read transposed the accuracy would be 1/3.
+        self.assertAlmostEqual(report["orientation_accuracy"], 2 / 3, places=12)
+        self.assertEqual(report["orientation_coverage"], 1.0)
+        # One reversed edge and one missing edge.
+        self.assertEqual(report["shd"], 2.0)
+
 
 class Test_real_data_helpers(hunitest.TestCase):
     """
@@ -386,8 +639,12 @@ class Test_real_data_helpers(hunitest.TestCase):
         x0 = rng.normal(size=1000)
         x = np.column_stack([x0, x0 + 0.5 * rng.normal(size=1000)])
         B = np.array([[0, 1], [0, 0]])
-        # Run test and check outputs.
-        self.assertGreater(tm4.heldout_gain(B, x[:700], x[700:]), 0.3)
+        # Run test.
+        gain = tm4.heldout_gain(B, x[:700], x[700:])
+        # Check outputs.
+        # The edge leaves 1/5 of the child's variance: 0.5 ln 5 = 0.80 nats
+        # in expectation (0.75 on these 300 held-out rows).
+        self.assertAlmostEqual(gain, 0.5 * np.log(5.0), delta=0.1)
         self.assertEqual(tm4.heldout_gain(0 * B, x[:700], x[700:]), 0.0)
 
     def test2(self) -> None:
@@ -419,6 +676,20 @@ class Test_real_data_helpers(hunitest.TestCase):
         # Check outputs.
         self.assertTrue(tscore.is_dag(B))
         self.assertGreater(calls, 0)
+
+    def test4(self) -> None:
+        """
+        A budget below the rule's own calls stops it there; it still emits.
+        """
+        # Prepare inputs.
+        x = tenv.sample_instance(tenv.PROTO_CONFIG, 0).d_train.to_numpy()
+        # Run test.
+        _, free_calls = tm4.play_on_data(tscrip.ScriptedExpert(), x, 1_000_000)
+        B, calls = tm4.play_on_data(tscrip.ScriptedExpert(), x, 5)
+        # Check outputs.
+        self.assertGreater(free_calls, 5)
+        self.assertEqual(calls, 5)
+        self.assertTrue(tscore.is_dag(B))
 
 
 class Test_graph_ids(hunitest.TestCase):
