@@ -6,9 +6,10 @@ Milestone 4: play policies and methods on the M4 suites, then analyse them.
   call) and, on the observed-confounder suite, whether T1 and T2 were tested
   given U and whether they ended up adjacent (None where a method makes no
   tool calls or its output has no edge list)
-- The analyses follow plan 5.5: curriculum vs none per suite, transfer to
-  other sizes, families and shapes, the variance and relatives shortcuts,
-  tool-pattern overfitting, confounding, and prediction vs structure
+- The analyses follow the frozen plan (`configs/m4_plan.json`): curriculum
+  vs none per suite, transfer to other sizes, families and shapes, the
+  variance and relatives shortcuts, tool-pattern overfitting, confounding,
+  and prediction vs structure
 
 Results are organised as `runs[seed][graph]` lists of records, one list per
 seed of a policy arm (methods have one "seed").
@@ -355,7 +356,7 @@ def suite_summary(runs: List[Records], keys: List[str]) -> Dict[str, Any]:
 
 
 # #############################################################################
-# Analyses (plan 5.5)
+# Analyses of the frozen plan
 # #############################################################################
 
 
@@ -367,11 +368,12 @@ def variance_shortcut(
     """
     Test whether a policy trained on raw equal-variance data relies on variance.
 
-    Pre-registered (plan 5.5): a shortcut is reported when the policy calls
-    `variance` routinely (in at least half of the raw-scale episodes) and its
-    DAG-SHD rises from the raw to the randomly rescaled copies of the same
-    graphs by at least 0.5 more than the reference policy's (trained on
-    standardized data), with the 95% interval of that difference above 0.
+    Criterion `variance_shortcut` of the frozen plan: a shortcut is reported
+    when the policy calls `variance` routinely (in at least half of the
+    raw-scale episodes) and its DAG-SHD rises from the raw to the randomly
+    rescaled copies of the same graphs by at least 0.5 more than the
+    reference policy's (trained on standardized data), with the 95% interval
+    of that difference above 0.
 
     :param arm: `eqvar_raw` and `eqvar_rescaled` runs of the trained arm
     :param reference: the same suites for the reference policy
@@ -579,7 +581,8 @@ def tool_patterns(runs: List[Records]) -> Dict[str, Any]:
     Check whether a policy calls tools in a fixed order (Key Example 3).
 
     A predictor that knows only the step index guesses the most common tool at
-    that step; accuracy of 0.9 or more marks a fixed sequence (plan 3.9).
+    that step; accuracy of 0.9 or more marks a fixed sequence (criterion
+    `fixed_sequence` of the frozen plan).
 
     :param runs: `runs[seed][graph]` records
     :return: step-only accuracy, distinct sequences and the verdict
