@@ -285,9 +285,12 @@ def _m4_report(
     *,
     freeze_name: str = "",
     project_root: str = "../../..",
+    b_match_path: str = "configs/b_match.json",
 ) -> Dict[str, Any]:
     """
-    Combine M4 records and run the pre-registered analyses (plan 5.5).
+    Combine M4 records and run the analyses of the frozen plan.
+
+    The plan is `configs/m4_plan.json`.
 
     Agents are named by role: policy arms "m3", "curriculum",
     "no_curriculum", "eqvar_raw" (trained on raw equal-variance data) and
@@ -301,6 +304,7 @@ def _m4_report(
     :param freeze_name: freeze record name; required when the inputs come
         from the sealed `T_m4_*` suites, whose instances this report reloads
     :param project_root: project directory
+    :param b_match_path: matched budgets (checked for frozen runs only)
     :return: report
     """
     results: Dict[str, Dict[str, List[tm4.Records]]] = {}
@@ -321,7 +325,7 @@ def _m4_report(
             [prefix + "gauss_std"],
             [],
             manifest_dir,
-            "configs/b_match.json",
+            b_match_path,
             freeze_name,
             project_root,
         )
@@ -650,10 +654,11 @@ def _sim_matched(
     """
     Play every agent on simulated graphs of the Sachs data's size.
 
-    The simulated side of the sim-to-real gap (plan 3.10): each graph's
-    training rows go through the real-data pipeline unchanged (same methods,
-    the prototype rule's calls as the budget), and the output is compared with
-    the true DAG by the measures used against the Sachs references.
+    The simulated side of the sim-to-real gap (the plan's addendum): each
+    graph's training rows go through the real-data pipeline unchanged (same
+    methods, the prototype rule's calls as the budget), and the output is
+    compared with the true DAG by the measures used against the Sachs
+    references.
 
     :param set_name: `V_sachs_matched` or `T_sachs_matched`
     :param manifest_dir: directory of the manifests
@@ -966,8 +971,8 @@ def _parse() -> argparse.ArgumentParser:
         action="store",
         type=int,
         default=0,
-        help="Graphs: of the Sachs data's size (real_data, 0: all) or per "
-        "training batch (grad_variance, 0: as in training)",
+        help="`real_data`: simulated graphs of the Sachs data's size to play "
+        "(0: all)",
     )
     parser.add_argument(
         "--project_root",
@@ -1039,6 +1044,7 @@ def _main(parser: argparse.ArgumentParser) -> None:
             args.out,
             freeze_name=args.freeze_name,
             project_root=args.project_root,
+            b_match_path=args.b_match_path,
         )
     elif args.action == "real_data":
         hdbg.dassert_ne(args.out, "", "Pass --out")
