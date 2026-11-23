@@ -99,6 +99,27 @@
 
 ### Curriculum (Criterion 1)
 
+- The four stages, from `curriculum_config()` in `tukey_sets.py`; every
+  training phase goes through them in order and spends the last column's
+  share of its updates on each (`_CURRICULUM_ENDS` in `tukey_train.py`)
+
+| Stage | Variables | Edges per variable | Noise | Share of updates |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 4 or 5 | 1 | Exponential | 10% |
+| 2 | 5 to 7 | 1 to 1.5 | Exponential or uniform | 15% |
+| 3 (main task) | 6 to 8 | 1 to 1.5 | One type drawn per graph | 25% |
+| 4 | 6 to 10 | 1 to 2 | Drawn per graph; 30% nonlinear | 50% |
+
+- From stage to stage the graphs get larger and denser, and the noise gets
+  more varied: one fixed type, then two, then a type drawn per graph
+  (exponential, uniform or Gaussian), then nonlinear graphs too. The early
+  stages also give more tool budget: the smallest budget a training graph can
+  draw is the full one in stage 1, half of it in stage 2 and zero from stage
+  3 on (`_CURRICULUM_MIN_BUDGET`)
+- The no-curriculum policy gets the same number of updates, all on stage 4
+  (presets `m4_bc_s4` and `m4_no_curriculum`). The noise level is not varied:
+  the noise-level study ran locally and is not delivered
+  ([`D10`](03-decisions.md#d10-what-milestone-4-delivers-and-what-it-leaves-out))
 - Test: per suite, the per-graph difference of seed-averaged scores
   (curriculum minus no curriculum) at equal training updates; a suite counts
   for an arm only when its interval excludes 0
