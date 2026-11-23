@@ -120,6 +120,13 @@
 | 2026-11-21 | `PR_G1` fixed after a code review, 14 tests added: 394     |
 |            | tests passed, both notebooks ran, curriculum smoke         |
 |            | training in about 3.5 minutes                              |
+| 2026-11-23 | Fresh-machine check by Ronak on an Apple M4 laptop (10     |
+|            | cores, 16 GB): 394 tests passed, both notebooks ran, smoke |
+|            | trainings in 106 s and 166 s; Milestone 4 curriculum       |
+|            | numbers recomputed from the stored report by               |
+|            | `checks/check_m4_curriculum.py`, 0 differences. Claude     |
+|            | Code ran the commands and drafted the script and this      |
+|            | entry                                                      |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line
