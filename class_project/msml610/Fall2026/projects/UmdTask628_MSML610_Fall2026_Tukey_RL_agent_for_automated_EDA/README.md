@@ -162,8 +162,8 @@
   minutes); the stored results in `results/m3/` come from five seeds
 - Train a small policy with the curriculum (Milestone 4: all four phases with
   few updates, evaluation switched off because the Milestone 4 presets
-  evaluate on `V_m4_s4`, whose manifest is not in the repository; 158-184 s
-  measured on the same laptop):
+  evaluate on `V_m4_s4`, whose manifest is not in the repository; 158-209 s
+  measured on the same laptop, 166 s on a 10-core Apple M4 laptop):
 
   ```bash
   > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && python tukey_train.py --preset m4_curriculum --dst_dir tmp.curriculum_s0 --seed 0 --set phases=ABCD --set bc_iters=60 --set dec_iters=40 --set tool_iters=10 --set refresh_iters=20 --set eval_set=V_main --set eval_graphs=0 --set final_eval_graphs=0 --set eval_every=0"
