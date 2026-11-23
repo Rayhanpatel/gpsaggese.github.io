@@ -43,14 +43,14 @@ with the score as its reward (REINFORCE) [2]. Our
 
 Simulated data have a quirk that's easy to miss. Each variable carries its
 own noise on top of what it inherits from its causes, so variance tends to
-pile up along the causal order. Sort the columns by variance and you often
-get the causal order for free, without any causal reasoning. Reisach et al.
+pile up along the causal order. Sorting the columns by variance then gets
+many arrows the right way round, without any causal reasoning. Reisach et al.
 (2021) raised this problem for causal-discovery benchmarks [4].
 
-We measured the leak in our generators. On raw data, ordering the variables
-by variance matches the causal order far better than chance: the
-"sortability" is 0.73 to 1.00 depending on the family, where 0.5 is a coin
-flip (one family rescales every variable by design and sits at 0.49) [5].
+We measured the leak in our generators. Variance-sortability is the share of
+edges along which variance rises from cause to effect (a tie counts half), so
+a coin flip gives 0.5. On raw data it is 0.73 to 1.00 depending on the family
+(one family rescales every variable by design and sits at 0.49) [5].
 The fix is simple: standardize every column with training-row statistics so
 all variances are equal, and variance-sortability drops to exactly 0.50 for
 every family [5]. That became a fixed design decision [6]. In Milestone 4 we
