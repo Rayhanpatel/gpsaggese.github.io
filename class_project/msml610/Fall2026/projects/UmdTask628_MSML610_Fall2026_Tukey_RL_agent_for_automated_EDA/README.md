@@ -110,6 +110,24 @@
   > ./docker_jupyter.sh     # then open tukey.API.ipynb and tukey.example.ipynb
   ```
 
+- If the submodule command stops with `fatal: remote error: upload-pack: not
+  our ref 887a54b9...` and `Direct fetching of that commit failed`, the
+  `helpers` commit this repository pins is not on GitHub. Check out the one
+  every check in this README used instead, still from the repository root,
+  then go on with the `cd` line:
+
+  ```bash
+  > git -C helpers_root fetch --depth 1 origin ddbf1dda0852d4427f4152f1e17168299969d174
+  > git -C helpers_root checkout ddbf1dda0852d4427f4152f1e17168299969d174
+  ```
+
+  `git status` then lists `helpers_root` as modified; leave it out of every
+  commit (seen on a fresh clone on Nov 23, 2026)
+- `./docker_build.sh` ends with `SUCCESS` between two rows of stars and
+  `./run_tests.sh` with `394 passed` (Nov 23, on an Apple M4 laptop: 2 min 50
+  s for the first build, under a minute for the tests). The build also writes
+  its log to `../docker_build.log`, one folder above this one and outside its
+  `.gitignore`, so leave that file out of commits too
 - Run both notebooks in the container, from the host (needs `pytest` there):
   `pytest test/test_docker_tukey.py`
 - The notebooks show each helper's source with `print_obj_info()`, which reads
