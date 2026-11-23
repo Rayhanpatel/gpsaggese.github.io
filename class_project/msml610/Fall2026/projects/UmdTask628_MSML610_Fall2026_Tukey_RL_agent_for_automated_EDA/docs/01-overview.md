@@ -84,6 +84,11 @@ flowchart TD
   "Preliminary Results"): the prototype's **scripted rule** -0.413, the
   trained **policy** -0.275, GES -0.211 and DirectLiNGAM -0.184. The policy's
   gain over the rule is +0.138, 95% interval [0.125, 0.151]
+- A decoder-only control recovers that gain: on 600 validation graphs,
+  keeping the tool chooser from behaviour cloning and training only the graph
+  decoder gives +0.137 [0.124, 0.150] over the rule, against +0.141 [0.128,
+  0.154] for the full recipe, so a gain from learned test selection is not
+  shown (README, "Preliminary Results")
 
 ## Glossary
 
