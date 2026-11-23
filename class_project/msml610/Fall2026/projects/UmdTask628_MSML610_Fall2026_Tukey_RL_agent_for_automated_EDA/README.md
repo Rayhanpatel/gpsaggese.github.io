@@ -306,4 +306,6 @@
 - [Index](docs/README.md), [plan](docs/04-plan.md),
   [decisions](docs/03-decisions.md), [progress](docs/07-progress.md),
   [Milestone 4 report](docs/05-sim-to-real.md),
-  [how we work](docs/08-how_we_work.md)
+  [how we work](docs/08-how_we_work.md),
+  [plain-language overview](docs/01-overview.md),
+  [blog, part 1](docs/09-blog-part1.md), [checks](checks/)
