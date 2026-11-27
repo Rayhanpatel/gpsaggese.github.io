@@ -120,6 +120,17 @@
 | 2026-11-21 | `PR_G1` fixed after a code review, 14 tests added: 394     |
 |            | tests passed, both notebooks ran, curriculum smoke         |
 |            | training in about 3.5 minutes                              |
+| 2026-11-27 | Fresh-machine check by Sai on an Intel Core i9-14900HX     |
+|            | (Windows 11, WSL2): 393 tests passed, 1 skipped, both      |
+|            | notebooks ran once git's `safe.directory` was set in the   |
+|            | container, 85 values of the regenerated sortability result |
+|            | differ, smoke training in 139 s. Comparisons checked       |
+|            | independently (`checks/`): Milestone 3 primary result and  |
+|            | decoder-only control recomputed, Sachs agreement           |
+|            | recomputed for 17 agents, 56 numbers of the real-data      |
+|            | section traced, 0 mismatches. Claude Code wrote the first  |
+|            | versions of the check scripts, the trace table and the     |
+|            | script that ran this check                                 |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line

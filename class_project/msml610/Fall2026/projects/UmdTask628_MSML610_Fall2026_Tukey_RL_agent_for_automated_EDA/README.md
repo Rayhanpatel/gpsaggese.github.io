@@ -172,8 +172,8 @@
   hashes is skipped
 - `rel_sort_regress` breaks the ties of its count by variable index, so equal
   counts give the same order on every CPU
-- Measured under x86-64 emulation on Nov 14, 2026 (not yet on a real Intel or
-  AMD machine):
+- Measured under x86-64 emulation on Nov 14, 2026 (the run on a real Intel
+  machine is the next bullet; no AMD machine has been tried):
   - Hashes: 129 of the 4,800 instances of the 22 open sets differ; in 118 the
     data agree to 1e-12 and a value crosses a rounding boundary of the hash;
     in 11, all in the pgmpy family (sets `V_m2_G` and `B_m2_G`), the sample
@@ -191,6 +191,24 @@
   - Milestone 4: all tests pass with the one skipped (263 passed); the 400
     graphs of its two manifests hash as on Apple silicon, and the Milestone 4
     parts of both notebooks, run in-process, print the same text
+- Measured on a real Intel machine on Nov 27, 2026 (Intel Core i9-14900HX,
+  Windows 11 with WSL2, Docker Desktop; commit `795932e`):
+  - Tests: 393 passed and 1 skipped (the bit-level hash test), with no hash
+    warning
+  - Notebooks: both stopped at startup inside the container on git's
+    ownership check (`detected dubious ownership` for `/git_root`: the
+    container runs as root and the WSL clone belongs to the user); with
+    `safe.directory` set for `/git_root` and `/git_root/helpers_root` both
+    ran, and their text output equals the tracked notebooks apart from
+    source links and the last digits of two numbers
+  - Sortability (`tukey_results.py sortability`): 85 values differ from
+    `results/m1/sortability.json`, the largest by 1.10; 77 belong to
+    `var_sort_regress` on standardized data and 8 to the empirical
+    relatives-sortability of `pgmpy_lg`, for the two reasons above; no
+    conclusion changes
+  - Smoke training (`--preset spike`, seed 0): start -1.000, after_A
+    -0.518, after_B -0.474, after_C -0.475, against -1.000, -0.519, -0.493
+    and -0.486 on Apple silicon on Nov 21; the rule scores -0.413 on both
 
 ## Preliminary Results
 
