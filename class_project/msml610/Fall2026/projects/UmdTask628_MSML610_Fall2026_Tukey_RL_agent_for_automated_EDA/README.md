@@ -24,13 +24,12 @@
 
 - A first version of all four milestones is built locally; its last full check
   was on Oct 16 (fresh clone: 371 tests passed, both notebooks ran). Milestones
-  1-2 are merged (`PR_B1`, #962, 169 tests); `PR_R1` adds Milestone 3, rechecked
-  on Nov 21 after the rebase onto the merged master (340 tests, both notebooks,
-  a smoke training of about 2 minutes; `helpers` at `ddbf1dda`, the tip of its
-  master, because the commit that master pins could not be fetched); this PR,
-  stacked on `PR_R1`, adds Milestone 4 for the final submission, rechecked on
-  Nov 21 on that Milestone 3, after a code review that added 14 tests (394
-  tests, both notebooks, a curriculum smoke training; the same `helpers`)
+  1-2 are merged (`PR_B1`, #962, 169 tests); `PR_R1` adds Milestone 3 and is in
+  review as [#1017](https://github.com/gpsaggese/gpsaggese.github.io/pull/1017)
+  (349 tests, both notebooks, a smoke training of about 2 minutes; `helpers` at
+  the commit that its base pins, `63bb4dc8`); this PR, stacked on `PR_R1`, adds
+  Milestone 4 for the final submission, rechecked on Dec 3 on that Milestone 3
+  (403 tests, both notebooks, a curriculum smoke training; the same `helpers`)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)

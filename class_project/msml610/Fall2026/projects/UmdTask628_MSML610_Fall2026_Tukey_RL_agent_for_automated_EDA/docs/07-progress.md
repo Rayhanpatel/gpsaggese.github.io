@@ -6,7 +6,7 @@
 | :-------------------------- | :----------------------------------------- | :------------------- |
 | Plan and docs               | Merged (#865)                              | `PR_P1`              |
 | M1-M2: environment, scoring | Merged (#962)                              | `PR_B1`              |
-| M3: RLVR training           | Revalidated on the merged master           | `PR_R1`              |
+| M3: RLVR training           | In review (#1017)                          | `PR_R1`              |
 | M4: curriculum, sim-to-real | Ported onto `PR_R1`; results re-checked    | `PR_G1` (in `PR_F1`) |
 | Open research questions     | `PR_X1` result in `PR_R1`; `PR_X2` removed | `PR_X1`, `PR_X2`     |
 | Final submission (Dec 7)    | Not started                                | `PR_F1`              |
@@ -25,10 +25,11 @@
   noise and real-data studies
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
-  both notebooks); Milestones 1-3 rechecked Nov 21 for `PR_R1` on the merged
-  master (340 tests, both notebooks, a smoke training of about 2 minutes;
-  `helpers` at `ddbf1dda`); Milestones 1-4 rechecked Nov 21 for `PR_G1` on that
-  Milestone 3 (394 tests, both notebooks, a curriculum smoke training)
+  both notebooks); Milestones 1-3 rechecked Nov 28 and 29 for `PR_R1` (349
+  tests, both notebooks, a smoke training of about 2 minutes; `helpers` at
+  the commit that its base pins, `63bb4dc8`); Milestones 1-4 rechecked Dec 3
+  for `PR_G1` on that Milestone 3 (403 tests, both notebooks, a curriculum
+  smoke training)
 
 ## Findings
 
@@ -138,6 +139,19 @@
 |            | section traced, 0 mismatches. Claude Code wrote the first  |
 |            | versions of the check scripts, the trace table and the     |
 |            | script that ran this check                                 |
+| 2026-11-28 | `PR_R1` rebased onto the current master, whose `helpers`   |
+|            | pin can be fetched again (`63bb4dc8`); the demo checkpoint |
+|            | moved out of the repository (downloaded and checked on     |
+|            | first use), 5 tests added: 345 tests passed, both          |
+|            | notebooks ran, smoke training in about 2 minutes           |
+| 2026-11-29 | `PR_R1` opened (#1017). After an independent review the    |
+|            | checkpoint download gives the same hint for every failure, |
+|            | writes the file with the usual permissions and leaves no   |
+|            | temporary file, 4 tests added: 349 tests passed, both      |
+|            | notebooks ran                                              |
+| 2026-12-03 | `PR_G1` moved onto `PR_R1` as submitted in #1017, with     |
+|            | Ronak's and Sai's commits: 403 tests passed, both          |
+|            | notebooks ran, curriculum smoke training                   |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line
