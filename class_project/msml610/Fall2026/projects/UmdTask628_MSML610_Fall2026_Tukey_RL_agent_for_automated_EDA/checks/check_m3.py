@@ -26,7 +26,11 @@ Run from the project folder, inside the project container:
 > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && \
     python checks/check_m3.py"
 
-The last line says how many expected values were not reproduced.
+The expected values are the numbers the README states in "Preliminary
+Results" (the two scores, their difference and interval, the target SHD, the
+decoder-only control and the full recipe) and the difference of each seed,
+recomputed from the same file on Nov 21, 2026. The last line says how many
+of them were not reproduced.
 """
 
 import json
@@ -205,8 +209,8 @@ def _check_primary():
         "  (extra) 95% interval of the SHD difference "
         f"[{shd_lo:+.4f}, {shd_hi:+.4f}]"
     )
-    # The values SAI-tasks.md gives.
-    print(" Against the expected values (SAI-tasks.md, B1.3)")
+    # The values the README states, and each seed's difference of Nov 21.
+    print(" Against the expected values (README; per seed: Nov 21, 2026)")
     g = "expected"
     _record(g, "policy score", pol, -0.275, TOL_SCORE)
     _record(g, "rule score", ref, -0.413, TOL_SCORE)
@@ -333,8 +337,8 @@ def _check_decoder_only():
     n_pos = sum(d > 0 for d in bd["per_seed_score_diff"])
     n_seeds = len(bd["per_seed_score_diff"])
     print(f"  dev_bd seeds with a positive difference: {n_pos} of {n_seeds}")
-    # The values SAI-tasks.md gives.
-    print(" Against the expected values (SAI-tasks.md, B2.2)")
+    # The development results the README states.
+    print(" Against the expected values (README, Preliminary Results)")
     g = "expected"
     b_lo, b_hi = bd["score_diff_ci"]
     m_lo, m_hi = main["score_diff_ci"]
@@ -373,7 +377,7 @@ def _main():
     _check_decoder_only()
     print()
     groups = {
-        "expected": "expected values (SAI-tasks.md B1.3, B2.2)",
+        "expected": "expected values (README; per seed: Nov 21, 2026)",
         "stored": "stored values (confirmatory, dev_bd, dev_main)",
         "text": "sentences of the README, progress log and notebook",
     }

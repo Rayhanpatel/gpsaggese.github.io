@@ -38,7 +38,10 @@ Run from the project folder, inside the project container:
 > ./docker_cmd.sh "cd /git_root/$(git rev-parse --show-prefix) && \
     python checks/check_sachs.py"
 
-The last line says how many expected values were not reproduced.
+The expected values are numbers recomputed from the same files on Nov 21
+and 22, 2026: the agreement values of single agents, the sim-to-real gap and
+the Sachs ranges, which the report and Cell 4.7 state rounded. The last line
+says how many of them were not reproduced.
 """
 
 import csv
@@ -200,7 +203,7 @@ def _agreement(directed, undirected, ref_edges):
     }
     errors = out["missing"] + out["extra"] + out["reversed"]
     # The structural distance is defined here only for a graph with no
-    # undirected edge (SAI-tasks.md, B3.2).
+    # undirected edge: missing pairs + extra pairs + reversed edges.
     out["shd"] = None if undirected else errors
     # Not asked: the same count with each undirected edge on a reference pair
     # as one more error; used only to see which convention the stored value
@@ -322,8 +325,8 @@ def _check_agents(names, bn, ze, real):
         a_ze = _agreement(directed, undirected, ze)
         mine[agent] = (a_bn, a_ze)
         print(_agent_line(agent, a_bn))
-    # The values SAI-tasks.md gives.
-    print(" Against the expected values (SAI-tasks.md, B3.3)")
+    # Values recomputed from the same files on Nov 21, 2026.
+    print(" Against the expected values (recomputed Nov 21, 2026)")
     g = "expected"
 
     def _expect(agent, key, value, tol=0):
@@ -734,7 +737,7 @@ def _main():
     _check_ranges(real)
     print()
     groups = (
-        ("expected", "expected values (SAI-tasks.md B3.3, B3.5, D3)"),
+        ("expected", "expected values (recomputed Nov 21 and 22, 2026)"),
         ("stored", "checks against the stored values"),
     )
     for key, label in groups:
