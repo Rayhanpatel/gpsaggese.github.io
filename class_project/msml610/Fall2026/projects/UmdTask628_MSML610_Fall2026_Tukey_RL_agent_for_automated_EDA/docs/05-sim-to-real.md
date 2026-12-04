@@ -151,11 +151,16 @@
   only in bnlearn, 4 only in Zenodo, and one shared pair has opposite
   directions. Neither is a verified ground truth
 - **Sachs cannot decide between the agents.** Every agent scores SHD 15 to 17
-  against bnlearn's 17 arcs, and the empty graph scores 17
+  against bnlearn's 17 arcs, and the empty graph scores 17. An undirected edge
+  between a bnlearn pair is counted as one error, just like a reversed edge. PC
+  leaves 3 edges undirected, while GES leaves 6 (`checks/real_data_trace.md`,
+  note 1)
 - Most agents find 6 edges, all in bnlearn's skeleton (precision 1.0) but
-  only 6 of its 17 (recall 0.35, F1 0.52), and orient 1 of them correctly;
-  over all agents and seeds the skeleton F1 is 0.45 to 0.58, and the held-out
-  gains are 1.23-1.25 nats per sample
+  only 6 of its 17 (recall 0.35, F1 0.52). Among these 12 agents, 10 orient 1
+  of the 6 edges consistently with bnlearn, DirectLiNGAM orients none, and GES
+  leaves all 6 undirected (note 2 of the trace). Over all agents and seeds the
+  skeleton F1 is 0.45 to 0.58, and the held-out gains are 1.23-1.25 nats per
+  sample
 
 ### The Sim-to-Real Gap
 
@@ -168,7 +173,13 @@
   score at or below its Sachs value
 - The most accurate in simulation lose the most (GES 0.86 and DirectLiNGAM
   0.87 fall to 0.52), so on Sachs the agents end at similar sparse graphs;
-  orientation accuracy falls from 0.62-0.81 to 0.00-0.29
+  orientation accuracy falls from 0.62-0.81 to 0.00-0.29 (across the 16 agents
+  excluding GES, which produces no directed edges on Sachs; note 3 of the
+  trace)
+- The Sachs ranges reported here cover all agents and seeds. By contrast, Cell
+  4.7 of the example notebook averages each policy arm across its seeds,
+  yielding skeleton F1 scores of 0.48 to 0.58 and orientation accuracy of 0.00
+  to 0.25 (`checks/check_sachs.py`)
 
 ### Diabetes
 
@@ -178,7 +189,10 @@
   knowledge rules out (`results/post_audit/diabetes_violations.json`)
 - GES, DirectLiNGAM and sort-by-relatives fit held-out data better (3.9 nats
   per sample) than the policies (arm means 2.6-2.7) and the rule (2.8), with
-  denser graphs; PC fits better too (3.0), with fewer edges
+  denser graphs on average across the 20 splits, with 23-32 edges compared with
+  17-22 for the policy seeds and 20 for the rule; PC fits better too (3.0),
+  with fewer edges (15); edge counts are recorded in `stability.mean_edges` in
+  `results/m4/real_final.json` (note 4 of the trace)
 - Rule violations: the policies break a rule 2-6 times, the prototype's rule
   4 times; DirectLiNGAM 11 times with 10 of its 31 edges (`y -> age` breaks
   two rules); PC's 3 are undirected edges (possible, not definite

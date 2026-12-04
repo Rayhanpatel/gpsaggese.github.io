@@ -21,6 +21,10 @@ What it checks:
 - For the trace table `checks/real_data_trace.md`: the other values it
   traces, and the diabetes violations of split 0 recounted from the stored
   graphs against `results/post_audit/diabetes_violations.json`
+- The Sachs skeleton F1 and orientation accuracy ranges, over all agents and
+  seeds and over the arm means (each method alone; `m3` over its 5 seeds,
+  `curriculum` and `no_curriculum` over 3 each), which explain the two
+  ranges of `docs/05-sim-to-real.md` and of Cell 4.7 of the example notebook
 
 `graph_split0[i][j] == 1` is an edge from variable i to variable j; an
 undirected edge has both entries set. Variables are numbered in the column
@@ -635,6 +639,82 @@ def _check_diabetes(real):
 
 
 # #############################################################################
+# Ranges per seed and per arm
+# #############################################################################
+
+
+def _value_range(values):
+    """
+    Return (min, max) of the values that are not None.
+    """
+    present = [v for v in values if v is not None]
+    return min(present), max(present)
+
+
+def _check_ranges(real):
+    """
+    Print the Sachs ranges over all agents and seeds and over the arm means.
+
+    An arm is one of the 6 methods alone, or a policy arm averaged over its
+    seeds (`m3` over 5, `curriculum` and `no_curriculum` over 3 each). Uses
+    the stored `agreement["bnlearn"]` values; an agent with no directed edge
+    has no orientation accuracy and is left out of that range.
+    """
+    print()
+    print("Sachs ranges against bnlearn: per agent and seed, and per arm mean")
+    sachs = real["sachs"]
+    arms = {m: [m] for m in METHODS}
+    for arm, n in SEEDS.items():
+        arms[arm] = [f"{arm}_s{i}" for i in range(n)]
+    expected = {
+        # key: ((low, high) over agents and seeds, (low, high) over arm means)
+        "skeleton_f1": ((0.45, 0.58), (0.48, 0.58)),
+        "orientation_accuracy": ((0.00, 0.29), (0.00, 0.25)),
+    }
+    for key, (exp_seed, exp_arm) in expected.items():
+        per_agent = {a: sachs[a]["agreement"]["bnlearn"][key] for a in AGENTS}
+        arm_means = {}
+        for arm, members in arms.items():
+            values = [per_agent[a] for a in members]
+            if all(v is not None for v in values):
+                arm_means[arm] = sum(values) / len(values)
+            else:
+                arm_means[arm] = None
+        lo_s, hi_s = _value_range(per_agent.values())
+        lo_a, hi_a = _value_range(arm_means.values())
+        no_value = [a for a, v in per_agent.items() if v is None]
+        mean_txt = ", ".join(
+            f"{a} {_fmt(v)}" for a, v in arm_means.items() if v is not None
+        )
+        print(f"  {key}: agents and seeds {lo_s:.3f} to {hi_s:.3f}")
+        print(f"  {key}: arm means {lo_a:.3f} to {hi_a:.3f} ({mean_txt})")
+        if no_value:
+            print(f"  {key}: no value for {', '.join(no_value)}")
+        for label, (lo, hi), (e_lo, e_hi) in (
+            ("agents and seeds", (lo_s, hi_s), exp_seed),
+            ("arm means", (lo_a, hi_a), exp_arm),
+        ):
+            ok = _close(lo, e_lo, TOL_2) and _close(hi, e_hi, TOL_2)
+            _record(
+                "expected",
+                f"{key} over {label} from {e_lo:.2f} to {e_hi:.2f}",
+                ok,
+                f"mine {lo:.3f} to {hi:.3f}",
+            )
+    no_orient = [
+        a
+        for a in AGENTS
+        if sachs[a]["agreement"]["bnlearn"]["orientation_accuracy"] is None
+    ]
+    _record(
+        "expected",
+        "GES is the only agent with no orientation accuracy",
+        no_orient == ["ges"],
+        ", ".join(no_orient),
+    )
+
+
+# #############################################################################
 # Main
 # #############################################################################
 
@@ -651,9 +731,10 @@ def _main():
     _check_gap(real)
     _print_trace_values(real, mine)
     _check_diabetes(real)
+    _check_ranges(real)
     print()
     groups = (
-        ("expected", "expected values (SAI-tasks.md B3.3, B3.5)"),
+        ("expected", "expected values (SAI-tasks.md B3.3, B3.5, D3)"),
         ("stored", "checks against the stored values"),
     )
     for key, label in groups:
