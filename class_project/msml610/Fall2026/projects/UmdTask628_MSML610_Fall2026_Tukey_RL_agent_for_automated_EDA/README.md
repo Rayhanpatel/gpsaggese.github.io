@@ -109,37 +109,21 @@
   > ./docker_jupyter.sh     # then open tukey.API.ipynb and tukey.example.ipynb
   ```
 
-- If the submodule command stops with `fatal: remote error: upload-pack: not
-  our ref 887a54b9...` and `Direct fetching of that commit failed`, the
-  `helpers` commit this repository pins is not on GitHub. Check out the one
-  every check in this README used instead, still from the repository root,
-  then go on with the `cd` line:
-
-  ```bash
-  > git -C helpers_root fetch --depth 1 origin ddbf1dda0852d4427f4152f1e17168299969d174
-  > git -C helpers_root checkout ddbf1dda0852d4427f4152f1e17168299969d174
-  ```
-
-  `git status` then lists `helpers_root` as modified; leave it out of every
-  commit (seen on a fresh clone on Nov 23, 2026)
-- If it stops instead with `git@github.com: Permission denied (publickey)`,
-  this machine has no SSH key for GitHub, and the submodule address uses SSH.
-  Run the HTTPS form of the same steps, still from the repository root: the
-  first command ends with the `not our ref` message above, and the other two
-  fix it. All three worked on a second fresh clone on Nov 23, 2026, with SSH
-  keys switched off:
+- If the submodule command stops with
+  `git@github.com: Permission denied (publickey)`, this machine has no SSH key
+  for GitHub, and the submodule address uses SSH. Run the HTTPS form of the
+  same command, still from the repository root, then go on with the `cd` line
+  (it worked on a fresh clone on Dec 5, 2026, with SSH keys switched off):
 
   ```bash
   > git -c url."https://github.com/".insteadOf="git@github.com:" submodule update --init helpers_root
-  > git -C helpers_root -c url."https://github.com/".insteadOf="git@github.com:" fetch --depth 1 origin ddbf1dda0852d4427f4152f1e17168299969d174
-  > git -C helpers_root checkout ddbf1dda0852d4427f4152f1e17168299969d174
   ```
 
 - `./docker_build.sh` ends with `SUCCESS` between two rows of stars and
-  `./run_tests.sh` with `394 passed` (Nov 23, on an Apple M4 laptop: 2 min 50
-  s for the first build, under a minute for the tests). The build also writes
-  its log to `../docker_build.log`, one folder above this one and outside its
-  `.gitignore`, so leave that file out of commits too
+  `./run_tests.sh` with `403 passed` (Dec 5, 2026, on an Apple M4 laptop:
+  2 min 16 s for the build, under a minute for the tests). The build also
+  writes its log to `../docker_build.log`, one folder above this one and
+  outside its `.gitignore`, so leave that file out of commits
 - Run both notebooks in the container, from the host (needs `pytest` there):
   `pytest test/test_docker_tukey.py`
 - Part 4 of the API notebook loads a demo checkpoint that is not in the
