@@ -9,7 +9,7 @@
 | M3: RLVR training           | In review (#1017)                          | `PR_R1`              |
 | M4: curriculum, sim-to-real | Ported onto `PR_R1`; results re-checked    | `PR_G1` (in `PR_F1`) |
 | Open research questions     | `PR_X1` result in `PR_R1`; `PR_X2` removed | `PR_X1`, `PR_X2`     |
-| Final submission (Dec 7)    | Not started                                | `PR_F1`              |
+| Final submission (Dec 7)    | Final docs in; video to record             | `PR_F1`              |
 
 - Research doc (results, raw log, questions for the reviewers):
   [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
@@ -29,7 +29,21 @@
   tests, both notebooks, a smoke training of about 2 minutes; `helpers` at
   the commit that its base pins, `63bb4dc8`); Milestones 1-4 rechecked Dec 3
   for `PR_G1` on that Milestone 3 (403 tests, both notebooks, a curriculum
-  smoke training)
+  smoke training) and Dec 5 with the final docs (403 tests, both notebooks)
+
+## Contributions
+
+- Each author pushed their own commits; the commit list of the PR shows them
+  (`git shortlog -sn` on the branch)
+- Rayhan: the environment, tools, scoring, policy, training and evaluation
+  code, the two notebooks, the stored results and their re-check, the PRs
+- Ronak: the fresh-machine check on an Apple M4 laptop, the Quick Start and
+  its fallbacks, `checks/check_m4_curriculum.py`, the curriculum stages in the
+  report, the plain-language overview with its glossary, blog entry part 1
+- Sai: the fresh-machine check on Windows with WSL2, `checks/check_m3.py`,
+  `checks/check_sachs.py` and the trace table of the real-data section, the
+  real-data sentences of the report, the spec's questions answered, related
+  work, blog entry part 2
 
 ## Findings
 
@@ -81,8 +95,7 @@
 
 ## Next
 
-1. `PR_G1` (Milestone 4) inside the final PR: each owner runs their part on
-   their own machine; the Docker build rerun
+1. `PR_F1`: the video, recorded and linked in the README; then the review
 2. Reviewers' answer on `D1` and `D2`; team roles confirmed
 
 ## History
@@ -152,6 +165,18 @@
 | 2026-12-03 | `PR_G1` moved onto `PR_R1` as submitted in #1017, with     |
 |            | Ronak's and Sai's commits: 403 tests passed, both          |
 |            | notebooks ran, curriculum smoke training                   |
+| 2026-12-04 | Final docs by Sai: the spec's questions, key examples and  |
+|            | milestones answered in one place, related work, blog entry |
+|            | part 2; the real-data sentences say what they count;       |
+|            | `checks/check_sachs.py` also recomputes the Sachs ranges   |
+|            | per seed and per arm (0 of 40 values not reproduced)       |
+| 2026-12-05 | Quick Start rerun by Ronak on a fresh clone with the       |
+|            | `helpers` pin that can be fetched: 403 tests passed. Final |
+|            | branch rechecked with both: 403 tests passed, both         |
+|            | notebooks ran, the three check scripts report 0            |
+|            | differences. `tukey_sortability.py` and Cell 1.3 now say   |
+|            | what the path definition counts and which equation the     |
+|            | edge definition is, after Sai's reading of the papers      |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line

@@ -1,6 +1,7 @@
 # How Tukey Works
 
-*Blog entry, part 1 of 2: how the agent works. Part 2 covers the results.*
+*Blog entry, part 1 of 2: how the agent works. [Part 2](10-blog-part2.md)
+covers the results.*
 
 Picture a spreadsheet with eight columns and one question: which columns
 cause which? A correlation table can't tell you. If two columns move

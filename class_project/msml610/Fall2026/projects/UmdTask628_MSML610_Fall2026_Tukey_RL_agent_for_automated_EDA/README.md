@@ -30,6 +30,7 @@
   the commit that its base pins, `63bb4dc8`); this PR, stacked on `PR_R1`, adds
   Milestone 4 for the final submission, rechecked on Dec 3 on that Milestone 3
   (403 tests, both notebooks, a curriculum smoke training; the same `helpers`)
+  and on Dec 5 with the final docs (403 tests, both notebooks)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
@@ -50,6 +51,9 @@
 | `docs/05-sim-to-real.md` | The Milestone 4 report: what generalizes, the failure modes, the curriculum, real data, and what the results do not show |
 | `tukey_utils.py`, `tukey.API.*`, `tukey.example.*` | The API notebook's Part 5 (live: mutual information, a hidden confounder, real data) and the example notebook's Part 4 (the stored results) |
 | `test/` | `test_tukey_m4.py` (35 tests), `test_tukey_eval_m4.py` (8) and `test_tukey_real_data.py` (9); two more in `test_tukey_utils.py` for the Part 4 tables |
+| `checks/` | Three scripts that recompute stored numbers from the result files, written apart from the evaluation code: the Milestone 3 primary result and the decoder-only control, the Sachs agreement and ranges, the curriculum differences; and the trace table of the report's real-data section |
+| `docs/02-spec-answers.md`, `docs/06-related-work.md` | The spec's three questions, three key examples and four milestones, each with the project's answer and its evidence; related work, one paragraph per entry |
+| `docs/01-overview.md`, `docs/09-blog-part1.md`, `docs/10-blog-part2.md` | A plain-language overview with a glossary, and the blog entry in two parts: how Tukey works, and what it learned and did not |
 
 ## From `PR_R1`: Milestone 3
 
@@ -297,6 +301,8 @@
 
 ## Related Work
 
+- One paragraph per entry, with what Tukey takes from it or does differently:
+  [`docs/06-related-work.md`](docs/06-related-work.md)
 - In this repo: [#506](https://github.com/gpsaggese/gpsaggese.github.io/issues/506),
   the prototype [#527](https://github.com/gpsaggese/gpsaggese.github.io/pull/527),
   the PC/GES benchmark [#587](https://github.com/gpsaggese/gpsaggese.github.io/pull/587)
@@ -312,6 +318,9 @@
 - [Index](docs/README.md), [plan](docs/04-plan.md),
   [decisions](docs/03-decisions.md), [progress](docs/07-progress.md),
   [Milestone 4 report](docs/05-sim-to-real.md),
+  [the spec's questions answered](docs/02-spec-answers.md),
+  [related work](docs/06-related-work.md),
   [how we work](docs/08-how_we_work.md),
   [plain-language overview](docs/01-overview.md),
-  [blog, part 1](docs/09-blog-part1.md), [checks](checks/)
+  [blog, part 1](docs/09-blog-part1.md),
+  [blog, part 2](docs/10-blog-part2.md), [checks](checks/)
