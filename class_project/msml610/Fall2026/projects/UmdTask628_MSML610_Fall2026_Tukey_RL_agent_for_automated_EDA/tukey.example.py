@@ -127,8 +127,8 @@ utils.example_cell1_3_plot_sortability(sortability)
 # %% [markdown]
 # **Implementation** `example_cell1_3_load_sortability()`
 # - Reads `results/m1/sortability.json` (written by
-#   `tukey_results.py sortability`); the edge
-#   definition (Reisach et al. 2026, Eq. 4) counts each edge once, ties 1/2
+#   `tukey_results.py sortability`); the edge definition (Reisach et al.
+#   2026: Eq. 4 in v1, Eq. 3 in v2) counts each edge once, ties 1/2
 
 # %%
 hintros.print_obj_info(utils.example_cell1_3_load_sortability)
