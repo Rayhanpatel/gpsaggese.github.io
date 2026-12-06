@@ -135,12 +135,12 @@
 
 ## Team Responsibilities
 
-- Proposed, to confirm as a team: Rayhan, scoring and M3; Ronak, environment,
+- Proposed in the plan of Nov 9: Rayhan, scoring and M3; Ronak, environment,
   Docker, curriculum; Sai, tools and baselines checks, real data, related work
 - Each owner delivers changes or analysis with evidence, explains it, and
   reviews one other component
-- A proposed role is not completed work; contributions are recorded per PR in
-  [`07-progress.md`](07-progress.md)
+- A proposed role is not completed work; what each author did is recorded in
+  [`07-progress.md`](07-progress.md), "Contributions"
 
 ## Conventions
 

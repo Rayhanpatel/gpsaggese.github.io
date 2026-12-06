@@ -21,8 +21,8 @@
 - Tools with a call budget; the prototype's rule; PC, GES, DirectLiNGAM and
   sorting baselines; scoring per [`D1`](03-decisions.md#d1-score-against-the-graph-the-data-can-identify)
 - A tool policy and graph decoder trained per
-  [`D8`](03-decisions.md#d8-behaviour-cloning-then-reinforce); the curriculum,
-  noise and real-data studies
+  [`D8`](03-decisions.md#d8-behaviour-cloning-then-reinforce); the curriculum
+  and real-data studies (the noise-level study is not in the repository)
 - Last full check of all four milestones: Oct 16, fresh clone, 371 tests
   passed, notebooks ran; Milestones 1-2 rechecked Nov 15 for `PR_B1` (169 tests,
   both notebooks); Milestones 1-3 rechecked Nov 28 and 29 for `PR_R1` (349
@@ -33,17 +33,23 @@
 
 ## Contributions
 
-- Each author pushed their own commits; the commit list of the PR shows them
-  (`git shortlog -sn` on the branch)
+- Each author wrote their own commits and pushed them to a team branch of the
+  fork (`team/ronak`, `team/ronak-2`, `team/sai`, `team/sai-2`). Rayhan moved
+  them onto the PR branch with their author kept; the commit list of the PR
+  shows them (`git shortlog -sn` on the branch)
+- The lines below say what each did; the roles in [`04-plan.md`](04-plan.md)
+  were the proposal of Nov 9, made before the work
 - Rayhan: the environment, tools, scoring, policy, training and evaluation
-  code, the two notebooks, the stored results and their re-check, the PRs
+  code with its tests, the two notebooks, the stored results and their
+  re-check, the plan, the decisions, the report, the PRs
 - Ronak: the fresh-machine check on an Apple M4 laptop, the Quick Start and
   its fallbacks, `checks/check_m4_curriculum.py`, the curriculum stages in the
   report, the plain-language overview with its glossary, blog entry part 1
 - Sai: the fresh-machine check on Windows with WSL2, `checks/check_m3.py`,
   `checks/check_sachs.py` and the trace table of the real-data section, the
   real-data sentences of the report, the spec's questions answered, related
-  work, blog entry part 2
+  work, blog entry part 2, and the reading of the sortability papers that
+  corrected the notes in `tukey_sortability.py` and Cell 1.3
 
 ## Findings
 
@@ -96,7 +102,7 @@
 ## Next
 
 1. `PR_F1`: the video, recorded and linked in the README; then the review
-2. Reviewers' answer on `D1` and `D2`; team roles confirmed
+2. Reviewers' answer on `D1` and `D2`
 
 ## History
 
