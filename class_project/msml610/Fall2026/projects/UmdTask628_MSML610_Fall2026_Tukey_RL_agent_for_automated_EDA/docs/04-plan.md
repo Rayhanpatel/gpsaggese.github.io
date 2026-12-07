@@ -24,7 +24,7 @@
 - `v0.2`: environment, tools, scripted baseline, scoring (M1-M2)
   - [x] `PR_B1` (#962)
 - `v0.3`: RLVR training (M3)
-  - [ ] `PR_R1`
+  - [x] `PR_R1` (#1017)
 - `v0.4`: generalization and sim-to-real (M4), delivered inside `PR_F1`
   - [ ] `PR_G1` (one entry for the former `PR_G1` and `PR_G2`, see
     [`D10`](03-decisions.md#d10-what-milestone-4-delivers-and-what-it-leaves-out))
@@ -87,7 +87,7 @@
 
 ## v0.3: RLVR Training
 
-### `PR_R1`: [ ] Policy, training and the M3 evaluation
+### `PR_R1`: [x] Policy, training and the M3 evaluation (#1017)
 
 - Features, policy, training phases, evaluation and the confirmatory results
 - Tests of the decoder and tool losses, including the entropy, KL and value terms
@@ -114,9 +114,11 @@
 
 ## v1.0: Final Submission
 
-### `PR_F1`: [ ] Final README, report and video
+### `PR_F1`: [ ] Final README, report, paper, blog and video
 
-- Closes #628. Owners: all three, Dec 7
+- The paper (LaTeX, in `paper/`), one blog post and the video are what the
+  final-submission notice of Dec 5 asks of a research project
+- Closes #628. Owners: all three, Dec 18
 
 ## Unscheduled: Open Research
 

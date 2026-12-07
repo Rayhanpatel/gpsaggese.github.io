@@ -24,13 +24,14 @@
 
 - A first version of all four milestones is built locally; its last full check
   was on Oct 16 (fresh clone: 371 tests passed, both notebooks ran). Milestones
-  1-2 are merged (`PR_B1`, #962, 169 tests); `PR_R1` adds Milestone 3 and is in
-  review as [#1017](https://github.com/gpsaggese/gpsaggese.github.io/pull/1017)
-  (349 tests, both notebooks, a smoke training of about 2 minutes; `helpers` at
-  the commit that its base pins, `63bb4dc8`); this PR, stacked on `PR_R1`, adds
-  Milestone 4 for the final submission, rechecked on Dec 3 on that Milestone 3
-  (403 tests, both notebooks, a curriculum smoke training; the same `helpers`)
-  and on Dec 5 with the final docs (403 tests, both notebooks)
+  1-2 are merged (`PR_B1`, #962, 169 tests), and so is Milestone 3 (`PR_R1`,
+  [#1017](https://github.com/gpsaggese/gpsaggese.github.io/pull/1017), 349
+  tests, both notebooks, a smoke training of about 2 minutes); this PR adds
+  Milestone 4 and the paper for the final submission, rechecked on Dec 3 on
+  that Milestone 3 (403 tests, both notebooks, a curriculum smoke training),
+  on Dec 5 with the final docs (403 tests, both notebooks) and on Dec 7 after
+  the merge of `master` (403 tests, both notebooks; `helpers` at the commit
+  that `master` pins, `06c0eda4`)
 - We submit it one milestone per PR; each code PR reruns the full tests and the
   Docker build. This replaces
   [#629](https://github.com/gpsaggese/gpsaggese.github.io/pull/629) (one 93-file PR)
@@ -54,6 +55,7 @@
 | `checks/` | Three scripts that recompute stored numbers from the result files, written apart from the evaluation code: the Milestone 3 primary result and the decoder-only control, the Sachs agreement and ranges, the curriculum differences; and the trace table of the report's real-data section |
 | `docs/02-spec-answers.md`, `docs/06-related-work.md` | The spec's three questions, three key examples and four milestones, each with the project's answer and its evidence; related work, one paragraph per entry |
 | `docs/01-overview.md`, `docs/09-blog-part1.md`, `docs/10-blog-part2.md` | A plain-language overview with a glossary, and the blog entry in two parts: how Tukey works, and what it learned and did not |
+| `paper/` | The paper in LaTeX, on the template of `papers/template`: `paper.tex` (title and abstract), one file per section and `reference.tex`; see [Paper](#paper) for the build and for the sections that are still in preparation |
 
 ## From `PR_R1`: Milestone 3
 
@@ -313,9 +315,33 @@
 - Shortcuts in simulated benchmarks: [Reisach et al. 2021](https://arxiv.org/abs/2102.13647)
 - Agentic causal discovery: [Ma et al. 2026](https://arxiv.org/abs/2610.22846)
 
+## Paper
+
+- Source: [`paper/paper.tex`](paper/paper.tex) and one `.tex` file per
+  section; the style and the `Makefile` are the ones of `papers/template`
+- Written so far: the abstract and Sections 2, 3, 4, 8 and 9. Sections 1, 5,
+  6 and 7 are in preparation
+- The PDF is not committed. Build it from the repository root, with Docker
+  running and the `helpers` submodule initialized as in the Quick Start:
+
+  ```bash
+  > export PYTHONPATH=$PWD/helpers_root
+  > export CSFY_DOCKER_ENGINE=docker
+  > make -C class_project/msml610/Fall2026/projects/UmdTask628_MSML610_Fall2026_Tukey_RL_agent_for_automated_EDA/paper RUN_LATEX_ACTIONS="--skip_action open_pdf"
+  ```
+
+- On a clean tree run the `make` line twice (the second time with `-B`): the
+  first run leaves the citations and the cross-references undefined
+- Without the first `export` the build stops with
+  `No module named 'helpers'`. Without the second one, on a Mac, it stops with
+  `Docker engine is not running`. Without `RUN_LATEX_ACTIONS` the script also
+  tries to open the PDF in a viewer, and `make` ends with an error where that
+  fails, although the PDF is written
+- Built this way on Dec 7, 2026, on a Mac: 10 pages, no undefined reference
+
 ## Docs
 
-- [Index](docs/README.md), [plan](docs/04-plan.md),
+- [Index](docs/README.md), [paper](paper/paper.tex), [plan](docs/04-plan.md),
   [decisions](docs/03-decisions.md), [progress](docs/07-progress.md),
   [Milestone 4 report](docs/05-sim-to-real.md),
   [the spec's questions answered](docs/02-spec-answers.md),

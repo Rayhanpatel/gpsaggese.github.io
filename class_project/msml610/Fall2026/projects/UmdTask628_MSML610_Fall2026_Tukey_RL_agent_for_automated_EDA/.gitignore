@@ -27,3 +27,4 @@ paper/*.aux
 paper/*.out
 paper/*.toc
 paper/paper.pdf
+paper/open_file_cmd.sh

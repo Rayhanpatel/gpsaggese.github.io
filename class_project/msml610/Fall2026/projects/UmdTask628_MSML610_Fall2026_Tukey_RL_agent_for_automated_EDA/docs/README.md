@@ -7,6 +7,8 @@
 - Blog entry: [`09-blog-part1.md`](09-blog-part1.md) and
   [`10-blog-part2.md`](10-blog-part2.md); scripts that recompute stored
   numbers: [`checks/`](../checks/)
+- Paper: [`../paper/paper.tex`](../paper/paper.tex), in LaTeX; how to build
+  the PDF is in the [README](../README.md#paper)
 
 | File                 | Description                                         | Cluster    |
 | :------------------- | :-------------------------------------------------- | :--------- |

@@ -6,10 +6,10 @@
 | :-------------------------- | :----------------------------------------- | :------------------- |
 | Plan and docs               | Merged (#865)                              | `PR_P1`              |
 | M1-M2: environment, scoring | Merged (#962)                              | `PR_B1`              |
-| M3: RLVR training           | In review (#1017)                          | `PR_R1`              |
+| M3: RLVR training           | Merged (#1017)                             | `PR_R1`              |
 | M4: curriculum, sim-to-real | Ported onto `PR_R1`; results re-checked    | `PR_G1` (in `PR_F1`) |
 | Open research questions     | `PR_X1` result in `PR_R1`; `PR_X2` removed | `PR_X1`, `PR_X2`     |
-| Final submission (Dec 7)    | Final docs in; video to record             | `PR_F1`              |
+| Final submission (Dec 18)   | Docs in; paper, blog and video in progress | `PR_F1`              |
 
 - Research doc (results, raw log, questions for the reviewers):
   [Tukey (#628): research doc](https://docs.google.com/document/d/1jK9Hno6n9CiMgZiQcIRLo33VZ1GbcO6ZYfk-ZTYGlC8/edit)
@@ -29,7 +29,11 @@
   tests, both notebooks, a smoke training of about 2 minutes; `helpers` at
   the commit that its base pins, `63bb4dc8`); Milestones 1-4 rechecked Dec 3
   for `PR_G1` on that Milestone 3 (403 tests, both notebooks, a curriculum
-  smoke training) and Dec 5 with the final docs (403 tests, both notebooks)
+  smoke training), Dec 5 with the final docs (403 tests, both notebooks) and
+  Dec 7 after the merge of `master`, which now holds Milestone 3 (403 tests,
+  both notebooks; `helpers` at the commit that `master` pins, `06c0eda4`)
+- The paper, in [`paper/`](../paper/paper.tex): the abstract and Sections 2,
+  3, 4, 8 and 9 are written; Sections 1, 5, 6 and 7 are in preparation
 
 ## Contributions
 
@@ -41,7 +45,8 @@
   were the proposal of Nov 9, made before the work
 - Rayhan: the environment, tools, scoring, policy, training and evaluation
   code with its tests, the two notebooks, the stored results and their
-  re-check, the plan, the decisions, the report, the PRs
+  re-check, the plan, the decisions, the report, the PRs, and the paper's
+  abstract and Sections 2, 3, 4, 8 and 9
 - Ronak: the fresh-machine check on an Apple M4 laptop, the Quick Start and
   its fallbacks, `checks/check_m4_curriculum.py`, the curriculum stages in the
   report, the plain-language overview with its glossary, blog entry part 1
@@ -101,7 +106,9 @@
 
 ## Next
 
-1. `PR_F1`: the video, recorded and linked in the README; then the review
+1. `PR_F1`: Sections 1 and 5 (Ronak) and 6 and 7 (Sai) of the paper, the blog
+   post, and the video, recorded and uploaded to the class folder; then the
+   review
 2. Reviewers' answer on `D1` and `D2`
 
 ## History
@@ -183,6 +190,14 @@
 |            | differences. `tukey_sortability.py` and Cell 1.3 now say   |
 |            | what the path definition counts and which equation the     |
 |            | edge definition is, after Sai's reading of the papers      |
+| 2026-12-06 | `PR_R1` merged (#1017)                                     |
+| 2026-12-07 | `master` merged into the final branch, the project folder  |
+|            | unchanged by the merge: 403 tests passed, both notebooks   |
+|            | ran, the three check scripts report 0 differences          |
+|            | (`helpers` at `06c0eda4`). Paper started in `paper/`: the  |
+|            | abstract and Sections 2, 3, 4, 8 and 9, their numbers      |
+|            | compared with the stored result files; it builds to 10     |
+|            | pages with no undefined reference                          |
 
 - Note: the docs were drafted with AI assistance; the authors check and explain
   every line

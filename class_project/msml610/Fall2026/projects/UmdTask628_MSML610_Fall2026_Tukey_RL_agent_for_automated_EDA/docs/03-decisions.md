@@ -120,7 +120,7 @@
   and a Milestone 4 checkpoint (the notebooks reuse the Milestone 3 one)
 - **Why**: the sealed suites were evaluated once and cannot be re-run, so the
   results are ported and re-checked, not re-made; one PR fewer saves a review
-  round before Dec 7
+  round before the final submission
 - **Alternatives**: new Milestone 4 experiments (no time, and nothing new
   could be confirmed on unused sealed graphs); stored results and a report
   without code (a reviewer could not re-check a number)
