@@ -102,9 +102,11 @@ deviation of its training rows, which brings the sortability by variance to
 0.50 in every setting. Standardization does not remove every regularity of the
 simulator. The number of relatives of a variable \cite{reisach2026} depends on
 the graph and not on the edge weights, so standardization leaves its
-sortability unchanged: 0.67 to 0.78 in the settings with random graphs, 1.00
-in the regression family, whose graph has a fixed shape, and 0.49 in the
-observed-confounder family. A baseline that sorts by the estimated
+sortability unchanged. With the true number of relatives the sortability is
+0.69 to 0.82 in the settings with random graphs, 1.00 in the regression
+family, whose graph has a fixed shape, and 0.50 in the observed-confounder
+family. With the number estimated from the sample correlations it is 0.67 to
+0.78, 1.00 and 0.49. A baseline that sorts by the estimated
 number of relatives is therefore included among the reference methods, and
 Section~\ref{sec:generalization} tests whether the trained policies use this
 regularity.

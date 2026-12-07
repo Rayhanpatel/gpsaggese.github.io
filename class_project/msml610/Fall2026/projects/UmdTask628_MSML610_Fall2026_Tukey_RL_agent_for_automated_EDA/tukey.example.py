@@ -119,10 +119,13 @@ utils.example_cell1_3_plot_sortability(sortability)
 # **Guided usage**
 # - Compare the blue and orange bars: standardizing removes the variance leak
 #   (0.5 everywhere) while the prototype's raw data stay at 0.94
-# - Look at the green bars: the number of relatives stays above 0.5 (0.67 to
-#   1.00) in every random-graph family, including iSCM data, because it depends
-#   on the graph, not on the weights; the exception is `sklearn_confounder`
-#   (0.50 with the true graph, 0.49 estimated: no order signal)
+# - Look at the green bars: the sortability by the number of relatives stays
+#   above 0.5 in every random-graph setting of the table (0.69 to 0.82 with
+#   the true number of relatives, 0.67 to 0.78 with the estimated one),
+#   including iSCM data, because it depends on the graph, not on the weights.
+#   `sklearn_reg`, whose graph has a fixed shape, is at 1.00; the exception is
+#   `sklearn_confounder` (0.50 with the true graph, 0.49 estimated: no order
+#   signal)
 
 # %% [markdown]
 # **Implementation** `example_cell1_3_load_sortability()`
