@@ -337,7 +337,12 @@
   `Docker engine is not running`. Without `RUN_LATEX_ACTIONS` the script also
   tries to open the PDF in a viewer, and `make` ends with an error where that
   fails, although the PDF is written
-- Built this way on Dec 7, 2026, on a Mac: 10 pages, no undefined reference
+- Built on Dec 7, 2026, on a Mac: 10 pages, no undefined reference. That Mac
+  runs macOS 27, which the `helpers` submodule does not know yet: the command
+  above stops there with `ValueError: Invalid host_os_version='27.2.0'`
+  (`helpers/hserver.py`). The PDF was built with the reported Darwin release
+  set to 25.0.0 for `run_latex.py`; the script, the `Makefile` and the LaTeX
+  container were unchanged
 
 ## Docs
 
